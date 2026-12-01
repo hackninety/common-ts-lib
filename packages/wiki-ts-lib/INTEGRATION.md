@@ -12,13 +12,13 @@ npm install file:../common-ts-lib/packages/wiki-ts-lib
 
 本包数据约 16 MB（gzip 分片，运行时 `node:zlib` 解压），从 `node_modules/wiki-ts-lib/data/` 读文件。react-mcp 的 esbuild 用 `packages: 'external'`，包不会被打进 bundle，Dockerfile 复制整个 `node_modules`，不用额外处理。若以后改成内联打包，需要把 `data/` 一并复制并保持 `dist/../data/` 的相对位置。
 
-发布到 common-ts-lib Releases 后改用 `.tgz` 地址（`releases/download/wiki-ts-lib-v0.1.0/wiki-ts-lib-0.1.0.tgz`），与其他库一致；提交前恢复发布 URL 并刷新锁文件。
+发布到 common-ts-lib Releases 后改用 `.tgz` 地址（`releases/download/wiki-ts-lib-v0.2.0/wiki-ts-lib-0.2.0.tgz`），与其他库一致；提交前恢复发布 URL 并刷新锁文件。
 
 ## 适配器示例
 
 ```ts
 {
-  id: 'wiki', title: '古籍参考文库（志怪、子书、道经、佛典）', version: '0.1.0', kinds: ['doc'],
+  id: 'wiki', title: '古籍参考文库（志怪、子书、道经、佛典）', version: '0.2.0', kinds: ['doc'],
   rights: '古代原作公有领域；维基文库录入与校注 CC BY-SA 4.0，ctext、CBETA 等来源见各篇 source；仅作现实参考材料。',
   async list() {
     return (await import('wiki-ts-lib')).getDocsManifest().map(d =>
@@ -39,7 +39,7 @@ npm install file:../common-ts-lib/packages/wiki-ts-lib
 }
 ```
 
-`collection` 用书目 ID（57 个），与 react-mcp “全文检索必须限定一个 collection”的规则相符。`provenance()` 里需要为 `wiki` 补一个分支，或直接返回 `common`，来源已在 `read` 的 `provenance` 中给出。
+`collection` 用书目 ID（143 个），与 react-mcp “全文检索必须限定一个 collection”的规则相符。`provenance()` 里需要为 `wiki` 补一个分支，或直接返回 `common`，来源已在 `read` 的 `provenance` 中给出。
 
 ## 注意
 

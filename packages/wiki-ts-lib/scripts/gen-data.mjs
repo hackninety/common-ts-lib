@@ -32,7 +32,7 @@ const writeJson = (file, value) => {
 };
 
 // 本机快照路径只在 novel-wiki 仓库里有意义，发布包里去掉；来源 URL、修订号、哈希、许可都保留。
-const LOCAL_KEYS = /^(snapshotPath|renderBatchSnapshotPath|rawSnapshotPath|sourcePath|repositoryPath)$/;
+const LOCAL_KEYS = /^(snapshotPath|snapshotPaths|renderBatchSnapshotPath|rawSnapshotPath|sourcePath|repositoryPath)$/;
 function sanitize(value) {
   if (Array.isArray(value)) return value.map(sanitize);
   if (!value || typeof value !== 'object') return value;
@@ -190,7 +190,7 @@ writeJson(path.join(out, 'catalog.json'), {
     directory: 'references/',
     revision: head || null,
     workingTreeClean: head ? dirty === '' : null,
-    note: '只收现实参考材料：古籍原文、底本注、整理说明（layer source／editorial），以及 react-scripture 藏经楼的 AI 现代译文、点评、总结（layer ai）；不含小说 Canon、人物设定和创作笔记。',
+    note: '只收现实参考材料：古籍原文、底本注、整理说明（layer source／editorial），以及 AI 现代译文、点评、总结与注解（layer ai：react-scripture 藏经楼三书，《皇极经世书（合校汇注）》的 Claude 注解）；不含小说 Canon、人物设定和创作笔记。',
   },
   rights: '古代原作属公有领域。维基文库录入、标点与校注按 CC BY-SA 4.0 署名并相同方式共享；ctext、CBETA 等其他来源见各篇 source.rights／rightsNote／licenseUrl。本包代码 MIT 不覆盖材料自身许可。',
   totals: { books: books.length, entries: totalEntries, chars: totalChars },
