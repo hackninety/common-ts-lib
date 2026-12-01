@@ -1,7 +1,7 @@
 {
   "name": "wiki-ts-lib",
-  "version": "0.2.0",
-  "description": "古籍参考文库：从 novel-wiki 现实参考材料库整理的 143 部典籍原文与古注（太平广记、夷坚志、聊斋志异、山海经、黄帝内经、道德经注、中论、阿含、大智度论、朱子语类、皇极经世书合校等），另附 GPT／Gemini／Claude 译注层；按书分片懒加载，简繁等价检索 — Chinese classics reference corpus",
+  "version": "0.3.0",
+  "description": "古籍参考文库：从 novel-wiki 现实参考材料库整理的 142 部典籍原文与古注（太平广记、夷坚志、聊斋志异、山海经、黄帝内经、道德经注、中论、阿含、大智度论、朱子语类、邵子全书汇注等），另附 GPT／Gemini／Claude 译注层；按书分片懒加载，简繁等价检索 — Chinese classics reference corpus",
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",

@@ -190,7 +190,7 @@ writeJson(path.join(out, 'catalog.json'), {
     directory: 'references/',
     revision: head || null,
     workingTreeClean: head ? dirty === '' : null,
-    note: '只收现实参考材料：古籍原文、底本注、整理说明（layer source／editorial），以及 AI 现代译文、点评、总结与注解（layer ai：react-scripture 藏经楼三书，《皇极经世书（合校汇注）》的 Claude 注解）；不含小说 Canon、人物设定和创作笔记。',
+    note: '只收现实参考材料：古籍原文、底本注、整理说明（layer source／editorial），以及 AI 现代译文、点评、总结与注解（layer ai：react-scripture 藏经楼三书，《邵子全书》里《皇极经世》各篇的 Claude 注）；不含小说 Canon、人物设定和创作笔记。',
   },
   rights: '古代原作属公有领域。维基文库录入、标点与校注按 CC BY-SA 4.0 署名并相同方式共享；ctext、CBETA 等其他来源见各篇 source.rights／rightsNote／licenseUrl。本包代码 MIT 不覆盖材料自身许可。',
   totals: { books: books.length, entries: totalEntries, chars: totalChars },
