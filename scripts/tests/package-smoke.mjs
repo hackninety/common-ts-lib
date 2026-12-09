@@ -247,6 +247,17 @@ switch (pkg.name) {
     counts.calendarChartCases = 1;
     break;
   }
+  case 'tarot-ts-lib': {
+    const { listTarotCards, getTarotCard, createTarotReading, tarotCardMarkdown } = await import(pkg.name);
+    assert.equal(listTarotCards().length, 78);
+    const king = getTarotCard('錢幣國王');
+    assert.equal(king?.id, 'king-of-pentacles');
+    assert.ok(tarotCardMarkdown(king).includes('CC BY 4.0'));
+    const { cards } = createTarotReading('single', { cards: [{ card: '愚者', orientation: 'reversed' }] });
+    assert.equal(cards[0].card.id, 'the-fool');
+    assert.equal(cards[0].meaning, cards[0].card.reversed);
+    break;
+  }
   case 'wiki-ts-lib': {
     const catalog = entry.getCatalog();
     const books = entry.getBooks();

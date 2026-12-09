@@ -113,6 +113,12 @@ importers:
         specifier: ^3.0.0
         version: 3.2.7(@types/node@25.9.9)(@vitest/ui@3.2.7)(jsdom@26.1.0)
 
+  packages/tarot-ts-lib:
+    devDependencies:
+      typescript:
+        specifier: ~5.9.3
+        version: 5.9.3
+
   packages/tbss-ts-lib:
     devDependencies:
       '@types/node':
