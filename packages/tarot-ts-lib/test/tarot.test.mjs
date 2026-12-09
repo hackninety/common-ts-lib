@@ -39,6 +39,9 @@ test('稳定牌号、英文名和常用简繁别名指向同一张牌', () => {
   assert.equal(getTarotCard('权杖王牌')?.id, 'ace-of-wands');
   assert.equal(getTarotCard('权杖王')?.id, 'king-of-wands');
   assert.equal(getTarotCard('愚者牌')?.id, 'the-fool');
+  assert.equal(getTarotCard('祭司長')?.id, 'the-hierophant');
+  assert.equal(getTarotCard('權杖隨從')?.id, 'page-of-wands');
+  assert.equal(getTarotCard('聖盃國王')?.id, 'king-of-cups');
   assert.equal(getTarotCard('「寶劍３」')?.id, 'three-of-swords');
   assert.equal(getTarotCard('火星国王'), undefined);
 });

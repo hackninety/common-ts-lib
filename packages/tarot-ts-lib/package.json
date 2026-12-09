@@ -1,6 +1,6 @@
 {
   "name": "tarot-ts-lib",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Rider–Waite–Smith 中文牌义、别名查询与单张／三张解读",
   "type": "module",
   "main": "./dist/index.js",

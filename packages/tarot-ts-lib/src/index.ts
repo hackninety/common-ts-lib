@@ -33,7 +33,7 @@ export const TAROT_SPREADS: Readonly<Record<TarotSpreadId, TarotSpread>> = {
 const traditional: Readonly<Record<string, string>> = {
   權:'权', 聖:'圣', 寶:'宝', 劍:'剑', 幣:'币', 錢:'钱', 國:'国', 後:'后', 從:'从', 騎:'骑',
   術:'术', 師:'师', 戰:'战', 車:'车', 惡:'恶', 審:'审', 義:'义', 隱:'隐', 節:'节', 調:'调',
-  戀:'恋', 侶:'侣', 陽:'阳', 輪:'轮', 運:'运', 懸:'悬',
+  戀:'恋', 侶:'侣', 陽:'阳', 輪:'轮', 運:'运', 懸:'悬', 長:'长', 隨:'随', 盃:'杯',
 };
 function normalizeCardName(text: string) {
   return text.normalize('NFKC').toLowerCase()

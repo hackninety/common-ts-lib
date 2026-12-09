@@ -11,7 +11,7 @@
 | [nhx-ts-lib](packages/nhx-ts-lib) | 0.1.1 | 倪海厦教学语料与检索 | CC-BY-NC-4.0 |
 | [qmdj-ts-lib](packages/qmdj-ts-lib) | 0.2.0 | 奇门典籍、克应与占目 | MIT（沿用原包声明） |
 | [shj-ts-lib](packages/shj-ts-lib) | 0.1.0 | 山海经文、实体、地理与古图 | MIT |
-| [tarot-ts-lib](packages/tarot-ts-lib) | 0.1.0 | 韦特塔罗 78 张中文牌义、简繁别名及单张／三张解读 | 代码 MIT，数据 CC BY 4.0 |
+| [tarot-ts-lib](packages/tarot-ts-lib) | 0.1.1 | 韦特塔罗 78 张中文牌义、简繁别名及单张／三张解读 | 代码 MIT，数据 CC BY 4.0 |
 | [tbss-ts-lib](packages/tbss-ts-lib) | 0.1.0 | 铁板神数条文与取数表 | CC-BY-NC-4.0 |
 | [wiki-ts-lib](packages/wiki-ts-lib) | 0.3.0 | 142 部古籍原文与古注（志怪、子书、儒道佛典籍，自 novel-wiki 参考库整理），附 AI 译注层 | 代码 MIT；原作公有领域，维基文库录入 CC-BY-SA-4.0，其余来源见各篇 |
 | [zwdj-ts-lib](packages/zwdj-ts-lib) | 0.1.0 | 紫微斗数典籍原文：《紫微斗数全书》卷一赋文、卷二安星诀与诸星入十二宫断语、卷三谈星要论等 | 代码 MIT；原著公有领域，维基文库录入 CC BY-SA 4.0 |
