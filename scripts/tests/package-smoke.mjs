@@ -165,6 +165,12 @@ switch (pkg.name) {
     assert(paragraphs > 0);
     assert.equal((await modules['./gua'].getGua64()).length, 64);
     assert(modules['./videos'].getVideoSeries().length > 0);
+    const tianjiRules = modules['./tianji-rules'];
+    const ruleSource = tianjiRules.getTianjiRuleSource();
+    const rules = await tianjiRules.getTianjiRules();
+    assert.equal(rules.length, ruleSource.counts.rules + ruleSource.counts.conduct);
+    assert.equal((await tianjiRules.getTianjiRule(rules[0].id))?.id, rules[0].id);
+    counts.tianjiRules = rules.length;
     break;
   }
   case 'shj-ts-lib': {

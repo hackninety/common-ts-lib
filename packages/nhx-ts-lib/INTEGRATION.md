@@ -91,6 +91,18 @@ const context = [
 建议系统提示词加入 `DISCLAIMER`（`import { DISCLAIMER } from 'nhx-ts-lib'`），
 并要求模型回答时保留【出处】行。
 
+## 4.1 天纪课堂断法（紫微斗数通则）
+
+```ts
+import { findTianjiRules, getTianjiRuleSource, tianjiRuleUrl, citeTianjiRule } from 'nhx-ts-lib/tianji-rules';
+
+const source = getTianjiRuleSource();                       // 同步：来源提交、许可、各集校验与条数
+const hits = await findTianjiRules({ palaces: ['官禄'], stars: ['紫微'], category: 'rule' });
+for (const rule of hits) console.log(citeTianjiRule(rule), rule.text, rule.quote, tianjiRuleUrl(rule));
+```
+
+842 条，`rule` 是通则、`conduct` 是处世方法；条目整包懒加载。`stars`／`palaces`／`transformations` 是按字面出现加的标签，命中只表示这条提到了该星或该宫，规则里的条件要读 `text` 核对。文字是 AI 课堂笔记的转述，引用时带上 `citeTianjiRule` 的出处行，并与经典原文分开标注。整理规则与权利见 [docs/tianji-rules.md](docs/tianji-rules.md)。
+
 ## 5. 打包注意
 
 - **Vite/Next**：无需配置，动态 import 自动分包；SSR 下所有 API 均可在服务端调用。

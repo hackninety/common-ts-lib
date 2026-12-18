@@ -1,0 +1,221 @@
+{
+ "id": "ouranic-tianji-ziwei",
+ "title": "倪海厦《天纪》紫微斗数课堂断法清单",
+ "attribution": "Ouranic（https://ouranic.cn）· Renhuai123/ziwei-doushu《倪海厦·天纪紫微斗数 三家笔记合并最终版》",
+ "repository": "https://github.com/Renhuai123/ziwei-doushu",
+ "revision": "2b746f283a437d10b30c2e40f10257d13fdbadc2",
+ "path": "research/nishi-video-reading-final/数据",
+ "documentUrl": "https://github.com/Renhuai123/ziwei-doushu/tree/2b746f283a437d10b30c2e40f10257d13fdbadc2/research/nishi-video-reading-final",
+ "section": "各集 JSON 的「全集总结 · 倪师的断法」",
+ "video": {
+  "platform": "bilibili",
+  "bvid": "BV1KJsLekEfA",
+  "note": "集号即该视频的分P号；回放地址由 bvid、分P与起始秒拼出。"
+ },
+ "license": {
+  "statement": "https://github.com/Renhuai123/ziwei-doushu/blob/2b746f283a437d10b30c2e40f10257d13fdbadc2/research/nishi-video-reading-final/README.md",
+  "notes": "CC BY 4.0",
+  "notesUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "quotes": "条目里的「原话」是倪海厦课堂讲话的短引文，不在上游 CC BY 4.0 授权内；成批使用按上游说明适用 CC BY-NC-SA 4.0，不可商用。",
+  "quotesUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+ },
+ "fidelity": "third-party",
+ "provenanceNote": "文字是三个 AI 模型听课笔记的合并稿，上游各步由模型与程序完成，没有人工逐条核对；「notedBy」记所采用的是哪一家的写法。它转述课堂所讲，不等于原话，也不是经典条文。",
+ "selection": "收上游归为「通用规则」「处世方法」的条目；「只针对某个命例」的断语不收。星名、宫名、四化标签是本库按字面出现加的检索标签。",
+ "counts": {
+  "episodes": 17,
+  "listed": 1374,
+  "rules": 668,
+  "conduct": 174,
+  "caseSpecificSkipped": 532
+ },
+ "episodes": [
+  {
+   "episode": "P01",
+   "part": 1,
+   "file": "research/nishi-video-reading-final/数据/P01.json",
+   "bytes": 1319954,
+   "sha256": "3baef4d85b2f2548731115a31501521aa8491c3662174c0e993f56447b8c270b",
+   "listed": 45,
+   "rule": 25,
+   "conduct": 19,
+   "caseSpecific": 1
+  },
+  {
+   "episode": "P03",
+   "part": 3,
+   "file": "research/nishi-video-reading-final/数据/P03.json",
+   "bytes": 1854278,
+   "sha256": "b5d022de9c69ca058de0e403ced070fcbe370d4e7c71d2b3b0f4a9f5e778340c",
+   "listed": 78,
+   "rule": 52,
+   "conduct": 11,
+   "caseSpecific": 15
+  },
+  {
+   "episode": "P05",
+   "part": 5,
+   "file": "research/nishi-video-reading-final/数据/P05.json",
+   "bytes": 1551055,
+   "sha256": "8f5e215269c29d2eea0a579c80bb22528a8b50a6a3c216a558b60d9ee4bb2555",
+   "listed": 80,
+   "rule": 58,
+   "conduct": 11,
+   "caseSpecific": 11
+  },
+  {
+   "episode": "P07",
+   "part": 7,
+   "file": "research/nishi-video-reading-final/数据/P07.json",
+   "bytes": 1460623,
+   "sha256": "54d610a4c3f0d97c0af756324a83e8f501dacf04bb04385ab0f85e903959e33b",
+   "listed": 82,
+   "rule": 59,
+   "conduct": 11,
+   "caseSpecific": 12
+  },
+  {
+   "episode": "P09",
+   "part": 9,
+   "file": "research/nishi-video-reading-final/数据/P09.json",
+   "bytes": 2028580,
+   "sha256": "b2d035bf0b263e791ed62ca55cc87c6643f2442b242a5bc9f6e76792bb3a755f",
+   "listed": 82,
+   "rule": 44,
+   "conduct": 4,
+   "caseSpecific": 34
+  },
+  {
+   "episode": "P11",
+   "part": 11,
+   "file": "research/nishi-video-reading-final/数据/P11.json",
+   "bytes": 2450010,
+   "sha256": "3226bb4aa1778ffd51c342fa99006e21451ec81047ec126437c0b71cf2117882",
+   "listed": 78,
+   "rule": 33,
+   "conduct": 9,
+   "caseSpecific": 36
+  },
+  {
+   "episode": "P13",
+   "part": 13,
+   "file": "research/nishi-video-reading-final/数据/P13.json",
+   "bytes": 2548891,
+   "sha256": "a66d1c8791db96712770bc28e1660d8d855646ec7510a832898ff54c8c9a590d",
+   "listed": 95,
+   "rule": 70,
+   "conduct": 12,
+   "caseSpecific": 13
+  },
+  {
+   "episode": "P15",
+   "part": 15,
+   "file": "research/nishi-video-reading-final/数据/P15.json",
+   "bytes": 2128573,
+   "sha256": "94c5557c2d8fa1ea368d7da51d16d5c58a8f9884ae6830f1013c5beb1fd973f0",
+   "listed": 80,
+   "rule": 31,
+   "conduct": 12,
+   "caseSpecific": 37
+  },
+  {
+   "episode": "P17",
+   "part": 17,
+   "file": "research/nishi-video-reading-final/数据/P17.json",
+   "bytes": 2387571,
+   "sha256": "14f8e2b500b30a70a0862580d582639940bea04ba81aa6bd8e836b5b97e32f46",
+   "listed": 95,
+   "rule": 24,
+   "conduct": 14,
+   "caseSpecific": 57
+  },
+  {
+   "episode": "P19",
+   "part": 19,
+   "file": "research/nishi-video-reading-final/数据/P19.json",
+   "bytes": 2453654,
+   "sha256": "950e7b3ea125220594d176a53cbe2e60e3a8f36c4e9a1452d718355e58d03ff1",
+   "listed": 81,
+   "rule": 30,
+   "conduct": 5,
+   "caseSpecific": 46
+  },
+  {
+   "episode": "P21",
+   "part": 21,
+   "file": "research/nishi-video-reading-final/数据/P21.json",
+   "bytes": 2583344,
+   "sha256": "a196875d93d902746dfd8f8d7b1dba9ac1e24cb396f48424ebf3054f34075ab5",
+   "listed": 81,
+   "rule": 30,
+   "conduct": 7,
+   "caseSpecific": 44
+  },
+  {
+   "episode": "P23",
+   "part": 23,
+   "file": "research/nishi-video-reading-final/数据/P23.json",
+   "bytes": 2185733,
+   "sha256": "fbcf1404fa65f66242448cb92ededd4fd4226ca43fed7a2754d0d372eab9884c",
+   "listed": 78,
+   "rule": 17,
+   "conduct": 4,
+   "caseSpecific": 57
+  },
+  {
+   "episode": "P25",
+   "part": 25,
+   "file": "research/nishi-video-reading-final/数据/P25.json",
+   "bytes": 2306494,
+   "sha256": "ee34a3c7731bbfb3e8e0543f6d1bac9bb3ad60206bfb7dfa7d43fd873858391c",
+   "listed": 84,
+   "rule": 19,
+   "conduct": 12,
+   "caseSpecific": 53
+  },
+  {
+   "episode": "P27",
+   "part": 27,
+   "file": "research/nishi-video-reading-final/数据/P27.json",
+   "bytes": 2037484,
+   "sha256": "73400a4e6c4ba55a60cd13dee87ae5f2b41496e4c8509928e118256d52888db1",
+   "listed": 86,
+   "rule": 22,
+   "conduct": 11,
+   "caseSpecific": 53
+  },
+  {
+   "episode": "P29",
+   "part": 29,
+   "file": "research/nishi-video-reading-final/数据/P29.json",
+   "bytes": 2299892,
+   "sha256": "3eb85746bfaa0140289bced3c9b3f7b727a232860723cdc60340a3e24f22e5d9",
+   "listed": 101,
+   "rule": 49,
+   "conduct": 11,
+   "caseSpecific": 41
+  },
+  {
+   "episode": "P37",
+   "part": 37,
+   "file": "research/nishi-video-reading-final/数据/P37.json",
+   "bytes": 1691566,
+   "sha256": "d30cc90043414eae075311b919d8f66a13eafaa30648c19371077930509462be",
+   "listed": 83,
+   "rule": 58,
+   "conduct": 6,
+   "caseSpecific": 19
+  },
+  {
+   "episode": "P48",
+   "part": 48,
+   "file": "research/nishi-video-reading-final/数据/P48.json",
+   "bytes": 1683649,
+   "sha256": "712cd205b167355ca32bd7661d9328fe4145796dce42a1e84f520dbe560a771e",
+   "listed": 65,
+   "rule": 47,
+   "conduct": 15,
+   "caseSpecific": 3
+  }
+ ]
+}
