@@ -58,13 +58,18 @@ for (const pair of T2S_PAIRS) {
 
 const PUNCT_RE = /[\s　。，、；：？！「」『』（）()《》〈〉·．.\-—_,;:?!'"[\]{}]/g;
 
-/** 检索折叠：去空白句读 + 小写 + 高频繁体→简体 */
-export function fold(input: string): string {
+/** 仅逐字繁转简，保留大小写、标点和空白，供需要原文偏移的检索使用。 */
+export function foldChinese(input: string): string {
   let out = '';
-  for (const ch of String(input ?? '').replace(PUNCT_RE, '').toLowerCase()) {
+  for (const ch of input) {
     out += T2S.get(ch) ?? ch;
   }
   return out;
+}
+
+/** 检索折叠：去空白句读 + 小写 + 高频繁体→简体 */
+export function fold(input: string): string {
+  return foldChinese(String(input ?? '').replace(PUNCT_RE, '').toLowerCase());
 }
 
 /** 折叠后包含判断 */

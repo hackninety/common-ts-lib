@@ -23,7 +23,7 @@ export {
   FIDELITY_LABELS, DISCLAIMER,
 } from './registry';
 
-export { fold, foldIncludes } from './normalize';
+export { fold, foldChinese, foldIncludes } from './normalize';
 
 // 讲稿库常用面（manifest 轻量；getDocMarkdown 分包懒加载）
 export { getDocsManifest, getBookManifest, getDocMarkdown, searchDocs } from './docs';

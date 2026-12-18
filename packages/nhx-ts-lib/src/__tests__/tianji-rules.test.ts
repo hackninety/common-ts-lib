@@ -1,9 +1,23 @@
 import { describe, expect, it } from 'vitest';
+import { foldChinese } from '../index';
 import {
   citeTianjiRule, findTianjiRules, getTianjiRule, getTianjiRules, getTianjiRuleSource, tianjiRuleUrl,
 } from '../tianji-rules';
 
 describe('天纪课堂断法清单', () => {
+  it('数量上限只接受正整数，筛选后按原顺序截取', async () => {
+    for (const limit of [0, -1, 0.5, 1.5, NaN, Infinity]) {
+      expect(await findTianjiRules({ query: '官禄', limit })).toEqual([]);
+    }
+    const all = await findTianjiRules({ query: '官祿' });
+    expect(all.length).toBeGreaterThan(2);
+    expect(await findTianjiRules({ query: '官禄', limit: 2 })).toEqual(all.slice(0, 2));
+  });
+
+  it('保留摘录位置的繁简转换不删除空格、标点和表情', () => {
+    expect(foldChinese('📖 A-1「官祿」 天馬。')).toBe('📖 A-1「官禄」 天马。');
+  });
+
   it('来源固定在一个上游提交，逐集记文件校验，条数对得上', async () => {
     const source = getTianjiRuleSource();
     expect(source.revision).toBe('2b746f283a437d10b30c2e40f10257d13fdbadc2');

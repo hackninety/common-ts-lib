@@ -85,6 +85,7 @@ export interface TianjiRuleFilter {
   stars?: string[];
   /** 须带有的宫名标签（全部） */
   palaces?: string[];
+  /** 省略时不限，传入非正数或非安全整数时返回空数组 */
   limit?: number;
 }
 
@@ -115,6 +116,7 @@ export async function getTianjiRule(id: string): Promise<TianjiRule | undefined>
 
 /** 按关键词、类别、集号和星宫标签筛选；不排序，保持课堂先后 */
 export async function findTianjiRules(filter: TianjiRuleFilter = {}): Promise<TianjiRule[]> {
+  if (filter.limit !== undefined && (!Number.isSafeInteger(filter.limit) || filter.limit <= 0)) return [];
   const rules = await getTianjiRules();
   const terms = (filter.query ?? '').split(/\s+/).map(fold).filter(Boolean);
   if (terms.length && !folded) folded = rules.map((rule) => fold(`${rule.text}\n${rule.quote}`));
