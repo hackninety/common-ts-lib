@@ -65,6 +65,10 @@ describe('倪海厦《天纪》紫微课堂命例', () => {
     expect(practice).toContain('午宫 甲午｜命宫｜主星：贪狼(旺)');
     expect(practice).toContain('子宫 庚子｜迁移｜主星：紫微(平)｜辅星：文昌(得·化忌)');
     expect(practice).toContain('不是倪师原话');
+    // 叙述命例没有选择题：不留空的题目栏。
+    expect(practice.startsWith('【命例研读】')).toBe(true);
+    expect(practice).toContain('案例资料（揭晓前可见）：');
+    expect(practice).not.toMatch(/^题目：$/m);
     for (const hidden of ['太阳化忌', '日月反背', '勘误', '原话：']) expect(practice).not.toContain(hidden);
     expect(JSON.stringify(study)).not.toMatch(/大限流年：|只有七杀跟擎羊/);
 
@@ -76,6 +80,7 @@ describe('倪海厦《天纪》紫微课堂命例', () => {
     expect(answers.notes.join('\n')).toContain('大限流年：34–43 太阳化忌');
     expect(buildCasePrompt(study, { mode: 'practice', answers })).not.toContain('课堂断语');
     expect(buildCasePrompt(study, { mode: 'reference', answers, maxChars: 60000 })).toContain('只有七杀跟擎羊');
+    expect(buildCasePrompt(study, { mode: 'reference', answers, maxChars: 60000 })).toContain('上游记载的「课堂断语」（未独立核实）：');
   });
 
   it('参考盘照录上游逐格数据，只删去会透露断语的三处文字', async () => {

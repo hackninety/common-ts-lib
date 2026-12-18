@@ -40,3 +40,5 @@ reference 模式本身不读取答案；只有调用方显式传入 answers 时�
 ## 0.2.0 天纪紫微课堂命例与题前资料检索
 
 新增来源 `ouranic-tianji-ziwei`（集合 `classroom-charts`，26 例），整理规则与权利边界见 [docs/sources.md](docs/sources.md)。规范化集合的 `getCaseIndex({ query })` 现在也检索题前资料（`context`），没有选择题的叙述案例可以按盘面上的星曜、宫位查到；答案、事验和备注仍不进索引。BaziQA 的 167 份资料与 1043 道题没有变化。
+
+0.2.1：没有选择题的叙述命例，`buildCasePrompt` 不再输出空的题目栏，开头与事验标题改用叙述命例的说法；数据没有变化。
