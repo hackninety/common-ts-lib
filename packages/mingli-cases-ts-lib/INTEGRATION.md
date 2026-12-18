@@ -2,7 +2,7 @@
 
 主入口提供 `getSources`、`getCollections`、`getMethods`、`getTopics`、`getStats`、`getCaseIndex`、`loadCase`、`loadCaseAnswers`、`loadReferenceCharts` 与 `buildCasePrompt`。公开类型见 `src/types.ts`；提示词构造也可从 `mingli-cases-ts-lib/prompt` 单独导入。
 
-`getCaseIndex({ sourceId, collectionId, year, method, topic, query })` 同步筛选轻量目录。集合 ID 在来源内唯一，命例稳定 ID 为 `source/collection/person`，题目 ID 进一步追加原题 ID。跨来源筛选集合时应同时传入 `sourceId`，不能假定人物姓名、生日或上游短题号在不同集合间唯一。
+`getCaseIndex({ sourceId, collectionId, year, method, topic, query })` 同步筛选轻量目录；`query` 检索标题、出生地、题干，以及规范化集合的题前资料（如课堂命例的盘面文字），不检索答案、事验或备注。集合 ID 在来源内唯一，命例稳定 ID 为 `source/collection/person`，题目 ID 进一步追加原题 ID。跨来源筛选集合时应同时传入 `sourceId`，不能假定人物姓名、生日或上游短题号在不同集合间唯一。
 
 ```ts
 const library = await import('mingli-cases-ts-lib');

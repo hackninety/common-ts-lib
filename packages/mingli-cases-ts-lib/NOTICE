@@ -15,5 +15,19 @@ are not independently verified facts. Unknown original methods, times and time
 zones remain unknown. Reference charts retain the upstream engine versions and
 time conventions; this package does not generate a new chart.
 
+Ouranic 倪海厦《天纪·紫微斗数》逐帧精读: Renhuai123/ziwei-doushu
+Revision: 2b746f283a437d10b30c2e40f10257d13fdbadc2
+Repository: https://github.com/Renhuai123/ziwei-doushu
+Attribution: Ouranic (https://ouranic.cn)
+
+Upstream code is MIT. The classroom notes and re-drawn chart data are CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/);
+changes made here are listed in docs/sources.md. Short quotations of 倪海厦's
+lectures inside those notes are outside that grant: copyright remains with the
+original rights holder, and bulk use follows upstream's CC BY-NC-SA 4.0 terms
+(non-commercial). The charts transcribe overlays added by the video uploader,
+not the lecturer's words. The cases are real people; upstream does not publish
+birth data derived from the charts and this package does not derive it either.
+
 题目、已知经历和答案属于各自的独立命主。以案参照时不得把它们迁移为当前求测人的
 事实或预测。练习接口不含答案、名人生平或整理者备注；揭晓须显式调用独立接口。

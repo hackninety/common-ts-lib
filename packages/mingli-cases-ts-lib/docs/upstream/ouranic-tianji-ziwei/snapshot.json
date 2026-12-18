@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "sourceId": "ouranic-tianji-ziwei",
+  "sourceUrl": "https://github.com/Renhuai123/ziwei-doushu",
+  "revision": "2b746f283a437d10b30c2e40f10257d13fdbadc2",
+  "files": [
+    {
+      "path": "research/nishi-video-reading/康奈尔笔记/P09/图/命盘-P09-命宫甲午.json",
+      "bytes": 16175,
+      "sha256": "cb71d37f5f348a31cdee3bc118c65141dc78a8cccdec2bc0d81063e5e1e075ee"
+    },
+    {
+      "path": "research/nishi-video-reading/康奈尔笔记/P11/图/命盘-P11-紫微在丑例.json",
+      "bytes": 14831,
+      "sha256": "5b335049bd2a68b1eb93c0f5afb9f392c2e5f9ac615a265df08b887120922e9f"
+    },
+    {
+      "path": "research/nishi-video-reading/康奈尔笔记/P13/图/命盘-P13-紫微在卯.json",
+      "bytes": 10963,
+      "sha256": "1f5c51890e1f04312417e5728007e7aca2397649b18af281d52eb35ee42184a8"
+    },
+    {
+      "path": "research/nishi-video-reading/康奈尔笔记/P15/图/命盘-P15-例一.json",
+      "bytes": 13274,
+      "sha256": "45f55c0deab566876243208dd0e90da1b4947802fe87cb258c98e484f7a8a60e"
+    },
+    {
+      "path": "research/nishi-video-reading/康奈尔笔记/P17/图/命盘-P17-例一.json",
+      "bytes": 12190,
+      "sha256": "f2155de27c288282d3f643310e73e8843e24f710b3e240a2f174918806306f86"
+    },
+    {
+      "path": "research/nishi-video-reading/康奈尔笔记/P17/图/命盘-P17-例三.json",
+      "bytes": 10928,
+      "sha256": "844aeb4395ca9ca964d9853fa01f92ba0c6799f420d1bc5795bd82ba43f9f922"
+    },
+    {
+      "path": "research/nishi-video-reading/康奈尔笔记/P19/图/命盘-P19-例一.json",
+      "bytes": 12306,
+      "sha256": "4d227bc0dc1a6c3ede7fbc362cc0c6215771b86990851e15b4b864ac5a6051e1"
+    },
+    {
+      "path": "research/nishi-video-reading/康奈尔笔记/P19/图/命盘-P19-例二.json",
+      "bytes": 12627,
+      "sha256": "b2196be295218c8fe7d481347f0ee742c79a4372a4d1258df028d82820338184"
+    },
+    {
+      "path": "research/nishi-video-reading/康奈尔笔记/P21/图/命盘-P21-例一.json",
+      "bytes": 10878,
+      "sha256": "544d00d71d72349c406c73f056cb2dc212c11f7895df991ce1e4bec6fa6703d1"
+    },
+    {
+      "path": "research/nishi-video-reading/康奈尔笔记/P21/图/命盘-P21-例三.json",
+      "bytes": 12252,
+      "sha256": "470d3f5395e0f4848e60a9fc25458d8c98d0de14177d135991f8f97631c9a13e"
+    },
+    {
+      "path": "research/nishi-video-reading/康奈尔笔记/P21/图/命盘-P21-例二.json",
+      "bytes": 12794,
+      "sha256": "11157ac4088b41532de2877f03491082afeed4609b296fa513a2456a4e23014c"
+    },
+    {
+      "path": "research/nishi-video-reading/康奈尔笔记/P23/图/命盘-P23-例一.json",
+      "bytes": 13559,
+      "sha256": "184fd08d10077ffc98a0779d979d8ecc42a6744540636f0d6a5da1489137ec14"
+    },
+    {
+      "path": "research/nishi-video-reading/康奈尔笔记/P23/图/命盘-P23-例三.json",
+      "bytes": 10896,
+      "sha256": "425277f3cac46034264c362af9fc87ea5758a5f1184b7460c44ce327be300548"
+    },
+    {
+      "path": "research/nishi-video-reading/康奈尔笔记/P23/图/命盘-P23-例二.json",
+      "bytes": 12293,
+      "sha256": "79dd46bd7d1fa8d5055b4ba716178889cad9f8984d96fd0f4954a0a6c6d9299d"
+    },
+    {
+      "path": "research/nishi-video-reading/康奈尔笔记/P23/图/命盘-P23-例四.json",
+      "bytes": 11850,
+      "sha256": "3c75b46150df1ff611e0f9665416f925fdcfedea6af4d230079ba9cb801bc1f2"
+    },
+    {
+      "path": "research/nishi-video-reading/康奈尔笔记/P25/图/命盘-P25-例二.json",
+      "bytes": 12879,
+      "sha256": "e3a8c7167cb0736f616c541b06729483ed5653abdce5f13b077e6c0139118ab1"
+    },
+    {
+      "path": "research/nishi-video-reading/康奈尔笔记/P25/图/命盘-P25-例四.json",
+      "bytes": 12465,
+      "sha256": "b733f1752b3599b7d8bb3268fa87921cb8d840a9162fde5a342d54c5182346ff"
+    },
+    {
+      "path": "research/nishi-video-reading/康奈尔笔记/P27/图/命盘-P27-例一.json",
+      "bytes": 12764,
+      "sha256": "41d3ab70d27c7e096e9c158c07bdee45ce75fa1c1da613ef29b137205b47b455"
+    },
+    {
+      "path": "research/nishi-video-reading/康奈尔笔记/P27/图/命盘-P27-例三.json",
+      "bytes": 13004,
+      "sha256": "0c61a56f644dc89f9d6f68a8f932f865f0b384d498617e976f25418101562777"
+    },
+    {
+      "path": "research/nishi-video-reading/康奈尔笔记/P27/图/命盘-P27-例二.json",
+      "bytes": 11872,
+      "sha256": "54c9996583828a58820e8649820e5c4b486a8735773ac14c85b2e891918ab5df"
+    },
+    {
+      "path": "research/nishi-video-reading/康奈尔笔记/P27/图/命盘-P27-例四.json",
+      "bytes": 9312,
+      "sha256": "4361c6be11e5a48406499bb9aaab1b0adecc03156d079e88e0bed0adf77e02d4"
+    },
+    {
+      "path": "research/nishi-video-reading/康奈尔笔记/P29/图/命盘-P29-例一.json",
+      "bytes": 14368,
+      "sha256": "ab40dbe5d5d5dd930b4ebd7fd8f191ebdf9abf95e909193f6bcb044f88e211c0"
+    },
+    {
+      "path": "research/nishi-video-reading/康奈尔笔记/P29/图/命盘-P29-例三.json",
+      "bytes": 12106,
+      "sha256": "edfb5b0381bbdb9427085354abae7094c566f15f6672edf10bd3b46ff25e07c0"
+    },
+    {
+      "path": "research/nishi-video-reading/康奈尔笔记/P29/图/命盘-P29-例二.json",
+      "bytes": 11038,
+      "sha256": "692ac78ef4686d6a7c3effba69b2212886489827977fad2c6bd9b235100378d9"
+    },
+    {
+      "path": "research/nishi-video-reading/康奈尔笔记/P29/图/命盘-P29-例四.json",
+      "bytes": 10414,
+      "sha256": "719efc345fb392479ff6433aac362ed021d3a3fa518aca2c2fe92827d3c5d9d2"
+    },
+    {
+      "path": "research/nishi-video-reading/康奈尔笔记/P37/图/命盘-P37-斗数扩大.json",
+      "bytes": 6951,
+      "sha256": "b7fa71dcb9c0b179a98a25eeba1568eee5ecb30467a3578a1b9b90725477cd6d"
+    },
+    {
+      "path": "research/nishi-video-reading/README.md",
+      "bytes": 34642,
+      "sha256": "673bbe727303026bc144edb8e435d30a48108d29254012807f142476cb9838fa"
+    },
+    {
+      "path": "research/nishi-video-reading/LICENSE",
+      "bytes": 1064,
+      "sha256": "0b7c592155dc8c12786d87da6d292447feb6060ca50c7ca902e3ea51a222af18"
+    },
+    {
+      "path": "research/nishi-video-reading-final/README.md",
+      "bytes": 14087,
+      "sha256": "e8df5de5a650ebbee47cb6f5b8b87320feba23f15c594a80056673a3d4c2795e"
+    },
+    {
+      "path": "docs/tianji-ziwei/LICENSE.md",
+      "bytes": 663,
+      "sha256": "eeaecc9cacf60d639da49277a788456fe862f1d15dee21ff91fc3b80346b3b09"
+    },
+    {
+      "path": "docs/tianji-ziwei/勘误.md",
+      "bytes": 5087,
+      "sha256": "c4ec42c7decf8897c81ea2f6ce88fd0b1a100eaf11ee01a67a85466f433d3d3c"
+    }
+  ]
+}

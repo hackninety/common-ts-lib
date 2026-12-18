@@ -127,7 +127,7 @@ export interface CaseFilter {
   year?: number;
   method?: MethodId;
   topic?: TopicId;
-  /** Searches titles, question stems and birthplace only, never answer material. */
+  /** Searches titles, question stems, birthplace and (canonical collections) pre-reveal context; never answer material. */
   query?: string;
 }
 

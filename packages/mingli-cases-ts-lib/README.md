@@ -6,6 +6,8 @@
 
 原题明确注明的术数按题数统计：八字 290、紫微 130、奇门 11、未注明 612。所有名人案例及比赛中未注明的原术数均保留 `unknown`，不会因为附带八字参考盘就被重新归类。
 
+第二个固定来源是 Ouranic 的倪海厦《天纪·紫微斗数》逐帧精读（Renhuai123/ziwei-doushu `2b746f283a437d10b30c2e40f10257d13fdbadc2`）：集合 `ouranic-tianji-ziwei/classroom-charts` 收 26 例课堂命例，都是没有选择题的紫微叙述案例。盘面是视频后期所贴电子命盘的逐格转写（不是倪师原话，也不是排盘引擎的输出），题前只给盘面文字，逐格原件走 `loadReferenceCharts`；397 条课堂断语、240 条讲该例时提到的通则、视频段标题和一条上游勘误只在 `loadCaseAnswers` 里，每条带集数、时间码、原话短引文和回放地址。上游没有公开这些命例的生辰，本库也不由盘面反推，出生字段全部为空。
+
 ```ts
 import { getCaseIndex, loadCase, buildCasePrompt } from 'mingli-cases-ts-lib';
 
@@ -34,3 +36,7 @@ BaziQA 主题由题干关键词推导，`topicOrigin` 明示这个来源；规�
 可选的 birth.birthNotes 仅保存经审核的出生、时间和出处说明，可在练习前显示；答案、已知生平和原始完整 notes 仍只由 loadCaseAnswers 揭晓。原件与其哈希不变。4 例时间区间中点标为 interval-midpoint；44 例 Celebrity50 的 12:00 标为 unverified-clock（钟点未核实），这是本库审计标注，并非上游声明这些时间一定是占位。原 hour/minute/raw/approximate 均保留。placeholder 仅供来源明确为占位的新增资料使用。不得由上述钟点推断精确出生分钟或确定时柱。
 
 reference 模式本身不读取答案；只有调用方显式传入 answers 时才包含答案。practice 模式即使误传 answers 也会忽略它们。
+
+## 0.2.0 天纪紫微课堂命例与题前资料检索
+
+新增来源 `ouranic-tianji-ziwei`（集合 `classroom-charts`，26 例），整理规则与权利边界见 [docs/sources.md](docs/sources.md)。规范化集合的 `getCaseIndex({ query })` 现在也检索题前资料（`context`），没有选择题的叙述案例可以按盘面上的星曜、宫位查到；答案、事验和备注仍不进索引。BaziQA 的 167 份资料与 1043 道题没有变化。

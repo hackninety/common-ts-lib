@@ -111,7 +111,8 @@ export function normalizeCanonical(input) {
     const context = person.context ?? []; stringList(context, 'context');
     cases.push({ answerVisibility: 'hidden', meta, profile: { gender: person.gender, birth }, context, questions, provenance });
     index.push(meta);
-    search[id] = `${person.title}\n${birth.place ?? ''}\n${questions.map((question) => question.prompt).join('\n')}`.toLocaleLowerCase();
+    // 题前资料（context）本来就在揭晓前可见，可以进检索；答案、事验与备注不进。
+    search[id] = `${person.title}\n${birth.place ?? ''}\n${context.join('\n')}\n${questions.map((question) => question.prompt).join('\n')}`.toLocaleLowerCase();
     if (person.answerData) {
       const rows = person.answerData.answers.map((answer) => {
         const question = questions.find((item) => item.sourceQuestionId === answer.sourceQuestionId);

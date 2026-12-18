@@ -19,6 +19,7 @@ export const caseLoaders: Loaders = {
   'baziqa/hkjfma_2018': () => import('./cases-hkjfma_2018.js'),
   'baziqa/hkjfma_2019': () => import('./cases-hkjfma_2019.js'),
   'baziqa/hkjfma_2020': () => import('./cases-hkjfma_2020.js'),
+  'ouranic-tianji-ziwei/classroom-charts': () => import('./cases-canonical-20-ouranic-tianji-ziwei--classroom-charts.js'),
 };
 export const answerLoaders: Loaders = {
   'baziqa/celebrity50_zh': () => import('./answers-celebrity50_zh.js'),
@@ -39,6 +40,7 @@ export const answerLoaders: Loaders = {
   'baziqa/hkjfma_2018': () => import('./answers-hkjfma_2018.js'),
   'baziqa/hkjfma_2019': () => import('./answers-hkjfma_2019.js'),
   'baziqa/hkjfma_2020': () => import('./answers-hkjfma_2020.js'),
+  'ouranic-tianji-ziwei/classroom-charts': () => import('./answers-canonical-20-ouranic-tianji-ziwei--classroom-charts.js'),
 };
 export const chartLoaders: Loaders = {
   'baziqa/contest8_2021': () => import('./charts-contest8_2021.js'),
@@ -58,4 +60,5 @@ export const chartLoaders: Loaders = {
   'baziqa/hkjfma_2018': () => import('./charts-hkjfma_2018.js'),
   'baziqa/hkjfma_2019': () => import('./charts-hkjfma_2019.js'),
   'baziqa/hkjfma_2020': () => import('./charts-hkjfma_2020.js'),
+  'ouranic-tianji-ziwei/classroom-charts': () => import('./charts-canonical-20-ouranic-tianji-ziwei--classroom-charts.js'),
 };
