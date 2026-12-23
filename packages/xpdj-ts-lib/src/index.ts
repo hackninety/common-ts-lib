@@ -9,6 +9,7 @@ import { readFile } from 'node:fs/promises';
 import { factorLabel, normalizeFactorKey } from './factors.js';
 import type {
   BookMeta, CatalogInfo, DocMarkdownOptions, DocMeta, Entry, EntryMeta, FactorHit, FactorInfo, SearchHit, SearchOptions, SearchResult,
+  TopicHit, TopicInfo,
 } from './types.js';
 
 export type * from './types.js';
@@ -19,11 +20,13 @@ const DATA = new URL('../data/', import.meta.url);
 type StoredBook = BookMeta & { file: string; translationFile?: string; entries: EntryMeta[] };
 type Catalog = CatalogInfo & { books: StoredBook[] };
 type FactorIndex = Record<string, { bookId: string; entryId: string }[]>;
+type TopicIndex = Record<string, { label: string; refs: Omit<TopicHit, 'path' | 'bookTitle' | 'title' | 'titleOriginal'>[] }>;
 type Texts = Record<string, string>;
 
 let catalog: Catalog | undefined;
 let foldMap: Record<string, string> | undefined;
 let factorIndex: FactorIndex | undefined;
+let topicIndex: TopicIndex | undefined;
 let bookById: Map<string, StoredBook> | undefined;
 const contentCache = new Map<string, Promise<Texts>>();
 const translationCache = new Map<string, Promise<Texts>>();
@@ -43,6 +46,11 @@ function bookMap(): Map<string, StoredBook> {
 function factors(): FactorIndex {
   factorIndex ??= JSON.parse(readFileSync(new URL('factors.json', DATA), 'utf8')) as FactorIndex;
   return factorIndex;
+}
+
+function topics(): TopicIndex {
+  topicIndex ??= JSON.parse(readFileSync(new URL('topics.json', DATA), 'utf8')) as TopicIndex;
+  return topicIndex;
 }
 
 function readTexts(cache: Map<string, Promise<Texts>>, bookId: string, file: string): Promise<Texts> {
@@ -124,7 +132,7 @@ export function getDocsManifest(): DocMeta[] {
     for (const e of book.entries) {
       result.push({
         path: `${book.id}/${e.id}`, title: e.title, titleOriginal: e.titleOriginal, book: book.title, bookId: book.id, group: e.group,
-        author: book.author, dynasty: book.dynasty, language: book.language, chars: e.chars, factors: e.factors, translated: e.translated,
+        author: book.author, dynasty: book.dynasty, language: book.language, chars: e.chars, factors: e.factors, topics: e.topics, translated: e.translated,
       });
     }
   }
@@ -162,11 +170,26 @@ export function findByFactor(key: string): FactorHit[] {
   const normalized = normalizeFactorKey(key);
   const refs = normalized ? factors()[normalized] : undefined;
   if (!refs) return [];
-  return refs.map(({ bookId, entryId }) => {
-    const book = bookMap().get(bookId)!;
-    const meta = book.entries.find((e) => e.id === entryId)!;
-    return { bookId, entryId, path: `${bookId}/${entryId}`, title: meta.title, titleOriginal: meta.titleOriginal, bookTitle: book.title };
-  });
+  return refs.map(({ bookId, entryId }) => citation(bookId, entryId));
+}
+
+function citation(bookId: string, entryId: string): FactorHit {
+  const book = bookMap().get(bookId)!;
+  const meta = book.entries.find((e) => e.id === entryId)!;
+  return { bookId, entryId, path: `${bookId}/${entryId}`, title: meta.title, titleOriginal: meta.titleOriginal, bookTitle: book.title };
+}
+
+/** 主题索引单独查询。如 house-rulers 或 topic/house-rulers。不以其他主题或盘面因子回填空缺。 */
+export function findByTopic(key: string): TopicHit[] {
+  const slug = key.trim().toLowerCase().replace(/^topic\//, '');
+  if (!/^[a-z]+(?:-[a-z]+)*$/.test(slug)) return [];
+  const refs = topics()[`topic/${slug}`]?.refs ?? [];
+  return refs.map(({ bookId, entryId, ...details }) => ({ ...citation(bookId, entryId), ...details }));
+}
+
+/** 全部论题及其篇数，包含适用范围不同的篇目 */
+export function listTopics(): TopicInfo[] {
+  return Object.entries(topics()).map(([key, { label, refs }]) => ({ key, label, count: refs.length }));
 }
 
 /** 库里有的因子键（固定次序），可用前缀筛选，如 `planet-in-sign/venus/`、`aspect/sun/` */

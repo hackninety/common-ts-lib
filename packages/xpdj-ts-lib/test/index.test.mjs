@@ -32,7 +32,10 @@ test('总表、书目与篇数', () => {
   assert.equal(books.reduce((sum, b) => sum + b.entryCount, 0), catalog.totals.entries);
   assert.equal(getBook('mos')?.entryCount, 548);
   assert.deepEqual(getBook('mos')?.translation, { language: 'zh-Hans', by: 'Claude（Anthropic，claude-fable-5-2）', entries: 442 });
-  assert.equal(getBook('tetrabiblos')?.translation, undefined);
+  for (const id of ['tetrabiblos', 'sepharial']) {
+    assert.equal(getBook(id)?.translation?.entries, getEntries(id).filter(e => e.translated).length);
+    assert.match(getBook(id).translation.by, /OpenAI/);
+  }
   assert.equal(getBook('tetrabiblos')?.entryCount, 76);
   assert.equal(getBook('sepharial')?.entryCount, 30);
   assert.equal(getBook('robson')?.entryCount, 119);
@@ -225,8 +228,8 @@ test('Alan Leo 的行星落宫与上升星座', async () => {
   assert.match(saturn.sourceUrl, /\/howtojudgenativi00leoa\/page\/n\d+\//);
 });
 
-test('译文与原文段落一一对应（Robson、Alan Leo）', async () => {
-  for (const id of ['robson', 'leo']) {
+test('译文与原文段落一一对应（Robson、Alan Leo、托勒密、Sepharial）', async () => {
+  for (const id of ['robson', 'leo', 'tetrabiblos', 'sepharial']) {
     for (const meta of getEntries(id)) {
       if (!meta.translated) continue;
       const entry = await getEntry(id, meta.id);
@@ -301,13 +304,13 @@ test('getDocMarkdown：出处行、原文与语言选项', async () => {
   assert.ok(zh.endsWith(`## 中文译文（AI 译，${by}）\n\n${entry.translation}\n`));
   assert.doesNotMatch(zh, /## 原文/);
   // 没有译文的篇：both 与 en 相同，zh 退回原文
-  const plain = await getEntry('tetrabiblos', '10');
+  const plain = await getEntry('tetrabiblos', '02');
   assert.equal(plain.translated, false);
   assert.equal(plain.translation, undefined);
-  const plainMarkdown = await getDocMarkdown('tetrabiblos/10');
+  const plainMarkdown = await getDocMarkdown('tetrabiblos/02');
   assert.ok(plainMarkdown.endsWith(`${plain.content}\n`));
-  assert.equal(await getDocMarkdown('tetrabiblos/10', { lang: 'en' }), plainMarkdown);
-  assert.equal(await getDocMarkdown('tetrabiblos/10', { lang: 'zh' }), plainMarkdown);
+  assert.equal(await getDocMarkdown('tetrabiblos/02', { lang: 'en' }), plainMarkdown);
+  assert.equal(await getDocMarkdown('tetrabiblos/02', { lang: 'zh' }), plainMarkdown);
   assert.doesNotMatch(plainMarkdown, /## 中文译文/);
   assert.equal(await getDocMarkdown('__unknown__/01'), undefined);
   assert.equal(await getDocMarkdown('mos'), undefined);

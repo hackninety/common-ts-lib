@@ -14,7 +14,7 @@
 
 ```ts
 import {
-  findByFactor, listFactors, factorLabel, getBooks, getEntries, getEntry,
+  findByFactor, listFactors, factorLabel, findByTopic, listTopics, getBooks, getEntries, getEntry,
   getDocsManifest, getDocMarkdown, searchEntries,
 } from 'xpdj-ts-lib';
 
@@ -24,6 +24,8 @@ findByFactor('aspect/sun/moon/hard');         // 太阳与月亮的刑、冲
 findByFactor('star/regulus');                  // 恒星轩辕十四（Regulus）
 listFactors('planet-in-sign/venus/');         // 库里有的因子键、中文说法与篇数
 factorLabel('aspect/sun/moon/hard');          // 「太阳与月亮：刑、冲」
+listTopics();                                 // 主题键、中文名与篇数
+findByTopic('topic/house-rulers');            // 宫主星的取法，附适用条件、原文段号
 
 getBooks();                                   // 书目（中文题名、原书名、作者、年代、版本、提要、整理说明）
 getEntries('mos');                            // 某书篇目（序号、中文篇名、英文原题、大类、因子、是否有译文）
@@ -59,18 +61,53 @@ await searchEntries('土星 十二宫', { scope: 'title' }); // 中文篇名与�
 
 恒星键共 88 个，都出自 Robson 第五章，全部列表用 `listFactors('star/')` 取。原书多用旧名，因子键一律用今名：书中的 Bungula 是 `star/rigil-kentaurus`，Agena 是 `star/hadar`，Scale, South 是 `star/zubenelgenubi`；书中的 Deneb 指天鹰座ζ，是 `star/okab`，天津四在书中作 Deneb Adige，是 `star/deneb`。原书旧名留在篇名与英文原题里，可以检索。星团、星云（昴星团、鬼星团等）与没有正式星名的恒星共 23 篇，不打标签，用星名检索。书中给的黄经是 1920 年的位置。
 
+## 主题与取用条件
+
+0.3.0 为《占星四书》76 篇和 Sepharial《占星术》30 篇增设 67 个主题，共 144 条指向原文段落的引用。包括卷首、附录的导读。五书的 452 个盘面因子键仍对应 692 篇，按篇合并两套索引后共覆盖 794 篇。主题不会自动补到具体行星的断语里。比如“第七宫主”可查用法，“土星第七宫”仍只命中 `mos/231` 和 `leo/096`。
+
+| 查什么 | 传给 `findByTopic` 的键（可加 `topic/`） |
+| --- | --- |
+| 宫与守护 | `houses`、`house-placement`、`house-rulers`、`chart-ruler`、`dispositors`、`mutual-reception` |
+| 相位与尊贵 | `aspects`、`orbs`、`application-separation`、`dignities`、`domicile`、`triplicity`、`exaltation`、`bounds`、`faces`、`sect` |
+| 判断方法 | `judgment`、`significators`、`birth-time`、`fortune`（福点）、`wealth`（财富）、`synastry` |
+| 推运与天象 | `directions`、`primary-directions`、`secondary-progressions`、`transits`、`ingresses`、`eclipses`、`returns`、`solar-return`、`lunar-return`、`synodic-return` |
+
+完整清单用 `listTopics()` 读取。主题键忽略首尾空格和字母大小写，未知键返回空数组。`getDocsManifest()`、`getEntries()`、`getEntryMeta()` 和 `getEntry()` 的 `topics` 列出该篇全部主题键。各主题的 `condition` 是编者整理的取用说明，与原文和译文分开。例见 Sepharial 对第七宫主的一个特定用法。
+
+```ts
+for (const hit of findByTopic('house-rulers')) {
+  if (hit.scope !== 'natal') continue;
+  const doc = await getEntry(hit.bookId, hit.entryId);
+  if (!doc) continue;
+  const index = hit.paragraph - 1;
+  console.log(hit.path, hit.condition);
+  console.log(doc.sourceUrl, doc.content.split(/\n{2,}/)[index]);
+  if (doc.translation) {
+    console.log('AI 译文', getBooks().find(b => b.id === hit.bookId)?.translation?.by,
+      doc.translation.split(/\n{2,}/)[index]);
+  }
+}
+```
+
+`paragraph` 从 1 起，按两个以上连续换行切段。`anchor` 是该篇仅一段包含的英文短语，供核对原文。原注、表格和小标题也按空行计段。译文与英文同序，但锚点只用于英文。重建时若锚点消失或跨段重复，生成器会指明书、篇及主题并停止。
+
+`scope` 区分 `general` 通论、`natal` 本命、`mundane` 世俗、`synastry` 双盘比较、`direction` 推运、`transit` 行运、`return` 返照。例见 `sepharial/30` 第 3、8、12 段，分别讨论太阳回原位、月亮回原位和日月距角复原。另如 `tetrabiblos/28` 的“面”按与日月的形位取，和每十度一面的分法有别。`sepharial/04` 的 fall 指守护星座的对座，`tetrabiblos/24` 则论擢升的对座。
+
 ## 中文译文层
 
-译文是 AI 译文，放在 `translations/<bookId>/`（不随包发布），`npm run gen` 时合并进 `data/books/<bookId>.zh.json`。每条译文带源文指纹，原文变动或篇号错位时 gen 直接报错。格式与导出待译分片的脚本见 [translations/README.md](translations/README.md)。当前版本有译文的共 713 篇：
+译文是 AI 译文，放在 `translations/<bookId>/`（不随包发布），`npm run gen` 时合并进 `data/books/<bookId>.zh.json`。每条译文带源文指纹，原文变动或篇号错位时 gen 直接报错。格式与导出待译分片的脚本见 [translations/README.md](translations/README.md)。当前版本共 769 篇有译文。
 
 | 书目 ID | 有译文 | 没有译文 |
 | --- | --- | --- |
 | `mos` | 带因子标签的 442 篇 | 其余 106 篇 |
 | `robson` | 第五章 111 个星名条目 | 序与各章 8 篇 |
 | `leo` | 全部 160 篇 | — |
-| `tetrabiblos`、`sepharial` | — | 全部 |
+| `tetrabiblos` | 38 篇，01、03、06–30、34–36、44、46–47、56、63–64、67、69 | 其余 38 篇 |
+| `sepharial` | 18 篇，03–12、19–20、22、24–26、28、30 | 其余 12 篇 |
 
 译者署名见各书的 `getBook(id).translation.by`。译文按原文逐段对译；原文明显的排印错字按本意译出，原文照录不改。
+
+本次两书新增的 56 篇共 555 段，包含表格、小标题与脚注。托勒密由 Ashmand 英译本转译，卷四第五章脚注 [234]、[245]、[246] 的希腊语引文照底本保留。两张界表保留原有的双行异文与空缺。Sepharial 的宫位表与历史历表按原数保留，第二部个别例题的恒星时和日、时单位前后不一。原书的历史判断及数据未按现代星历改写。
 
 ## 数据来源与整理
 

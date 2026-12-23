@@ -1,6 +1,6 @@
 {
   "name": "xpdj-ts-lib",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "西洋星盘典籍原文库：Heindel《The Message of the Stars》（行星落宫、落座、相位逐条成篇）、托勒密《Tetrabiblos》Ashmand 英译、Sepharial《Astrology》、Robson《The Fixed Stars and Constellations in Astrology》（恒星逐颗成篇）、Alan Leo《How to Judge a Nativity》（十二宫各章）；按行星落座／落宫／相位／恒星等星盘因子检索，带中文篇名与可选的中文译文层 — Western astrology classics corpus with chart-factor index",
   "type": "module",
   "main": "./dist/index.js",

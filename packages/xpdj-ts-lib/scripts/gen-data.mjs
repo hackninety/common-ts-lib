@@ -3,6 +3,7 @@
 //   books/<id>.json         entryId → 英文正文
 //   books/<id>.zh.json      entryId → 中文译文（该书有译文时才有）
 //   factors.json            因子键 → [{ bookId, entryId }]，按书、篇序
+//   topics.json             编者标注的主题键 → 中文名和含取用条件、定位原文段落的引文目录
 //   fold.json               简繁折叠表（只用于检索）
 //
 // 生成结果只取决于 sources/、editions/、translations/ 与本目录的脚本，与本机时间无关，可重复；取回日期取自 sources/SOURCES.json。
@@ -23,6 +24,7 @@ import { parseLeo } from './leo.mjs';
 import { THRESHOLD, parseMos } from './mos.mjs';
 import { parseRobson } from './robson.mjs';
 import { loadTranslations } from './translations.mjs';
+import { buildTopics } from './topics.mjs';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const sourcesDir = path.join(root, 'sources');
@@ -153,6 +155,7 @@ const PARSERS = {
 
 const corpusChars = new Set();
 const factorIndex = new Map();
+const topicSources = new Map();
 const books = [];
 let mosReport;
 const checks = [];
@@ -176,7 +179,9 @@ for (const cfg of BOOKS) {
       factorIndex.get(key).push({ bookId: cfg.id, entryId: id });
     }
     for (const ch of `${e.title}${e.group}${e.content}`) corpusChars.add(ch);
-    return { id, title: e.title, titleOriginal: e.titleOriginal, group: e.group, chars: chars(e.content), sourceUrl: e.sourceUrl, factors: e.factors, translated: false };
+    const topics = [];
+    topicSources.set(`${cfg.id}/${id}`, { content: e.content, topics });
+    return { id, title: e.title, titleOriginal: e.titleOriginal, group: e.group, chars: chars(e.content), sourceUrl: e.sourceUrl, factors: e.factors, topics, translated: false };
   });
   writeJson(path.join(out, 'books', `${cfg.id}.json`), content);
 
@@ -226,6 +231,8 @@ const compareKeys = (a, b) => {
 };
 const factors = Object.fromEntries([...factorIndex.keys()].sort(compareKeys).map((key) => [key, factorIndex.get(key)]));
 writeJson(path.join(out, 'factors.json'), factors);
+const topics = buildTopics(topicSources);
+writeJson(path.join(out, 'topics.json'), topics);
 
 // 简繁折叠表：只存逐字转换后有变化的字。覆盖语料用字和 CJK 基本区、扩展 A，
 // 查询用繁体、篇名与译文用简体（或反之）都能对上。正文保持原样，表只用于检索。
@@ -251,6 +258,7 @@ const totals = {
   entries: books.reduce((s, b) => s + b.entryCount, 0),
   chars: books.reduce((s, b) => s + b.chars, 0),
   factors: Object.keys(factors).length,
+  topics: Object.keys(topics).length,
   translated: books.reduce((s, b) => s + (b.translation?.entries ?? 0), 0),
 };
 writeJson(path.join(out, 'catalog.json'), {

@@ -16,6 +16,8 @@ export interface EntryMeta {
   sourceUrl: string;
   /** 星盘因子键，如 `planet-in-sign/venus/aries`；没有对应因子的篇为空数组 */
   factors: string[];
+  /** 编者标注的论题，不能据此断定某个具体盘面因子已命中 */
+  topics: string[];
   /** 是否已有中文译文 */
   translated: boolean;
 }
@@ -84,6 +86,7 @@ export interface DocMeta {
   language: 'en';
   chars: number;
   factors: string[];
+  topics: string[];
   translated: boolean;
 }
 
@@ -108,7 +111,7 @@ export interface CatalogInfo {
   rights: string;
   /** 来源文件里有意不收的部分及原因 */
   excluded: { file: string; reason: string }[];
-  totals: { books: number; entries: number; chars: number; factors: number; translated: number };
+  totals: { books: number; entries: number; chars: number; factors: number; topics: number; translated: number };
 }
 
 /** 按因子查到的一篇 */
@@ -127,6 +130,26 @@ export interface FactorInfo {
   /** 中文说法，如「太阳与月亮：刑、冲」 */
   label: string;
   /** 带这个因子的篇数 */
+  count: number;
+}
+
+export type TopicScope = 'general' | 'natal' | 'mundane' | 'synastry' | 'direction' | 'transit' | 'return';
+
+export interface TopicHit extends FactorHit {
+  /** 原书此处讨论的范围 */
+  scope: TopicScope;
+  /** 本库整理的取用条件，单列于原作及 AI 译文之外 */
+  condition: string;
+  /** 按连续两个以上换行切段，从 1 起计。可对齐本篇中文译文 */
+  paragraph: number;
+  /** 用于复核段落位置的英文原文片段 */
+  anchor: string;
+}
+
+export interface TopicInfo {
+  /** 完整主题键，如 topic/house-rulers */
+  key: string;
+  label: string;
   count: number;
 }
 

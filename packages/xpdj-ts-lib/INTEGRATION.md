@@ -10,21 +10,21 @@ react-mcp 的文库检索（`src/corpus/adapters.ts`）以适配器调用各 `*-
 npm install file:../common-ts-lib/packages/xpdj-ts-lib
 ```
 
-本包数据约 3.2 MB（明文 JSON），从 `node_modules/xpdj-ts-lib/data/` 读文件。react-mcp 的 esbuild 用 `packages: 'external'`，不打进产物。
+本包数据约 3.4 MB（明文 JSON），从 `node_modules/xpdj-ts-lib/data/` 读文件。react-mcp 的 esbuild 用 `packages: 'external'`，不打进产物。
 
-发布到 common-ts-lib Releases 后改用 `.tgz` 地址（`releases/download/xpdj-ts-lib-v0.2.0/xpdj-ts-lib-0.2.0.tgz`），与其他库一致；提交前恢复发布地址并刷新锁文件。
+发布到 common-ts-lib Releases 后改用 `.tgz` 地址（`releases/download/xpdj-ts-lib-v0.3.0/xpdj-ts-lib-0.3.0.tgz`），与其他库一致。提交前恢复发布地址并刷新锁文件。
 
 ## 适配器示例
 
 ```ts
 {
-  id: 'xpdj', title: '西洋星盘典籍', version: '0.2.0', kinds: ['doc'],
+  id: 'xpdj', title: '西洋星盘典籍', version: '0.3.0', kinds: ['doc'],
   rights: '五书原作均属公有领域；电子文本取自 Rosicrucian Fellowship 网站（与 1918 年版扫描本比对后收录）、Project Gutenberg，以及据 archive.org 扫描本的 OCR 文本校录；中文篇名、因子标注为整理所加，中文译文为 AI 译文。',
   async list() {
     return (await import('xpdj-ts-lib')).getDocsManifest().map(d =>
       entry(d.path, d.title, d.bookId, {
         book: d.book, group: d.group, author: d.author, dynasty: d.dynasty, chars: d.chars,
-        titleOriginal: d.titleOriginal, language: d.language, factors: d.factors, translated: d.translated,
+        titleOriginal: d.titleOriginal, language: d.language, factors: d.factors, topics: d.topics, translated: d.translated,
       }));
   },
   async read(_kind, key) { return markdown(await (await import('xpdj-ts-lib')).getDocMarkdown(key)); },
@@ -72,6 +72,30 @@ for (const key of keys) {
 - 恒星的 `slug` 是国际天文学联合会现行星名的小写，空格换成连字符（`rigil-kentaurus`、`hadar`、`zubenelgenubi`、`asellus-borealis`），共 88 个，都出自 Robson（`robson`），全表用 `listFactors('star/')` 取。传 `star/Deneb Algedi` 这样的写法也认。原书的旧名（Bungula、Agena、Scale, South 等）在 `titleOriginal` 与 `title` 里。
 - 参宿二（`star/alnilam`）返回两篇：本星一篇，猎户腰带一篇；鬼宿三、鬼宿四共用一篇。同一条里分别讲了该星上升、中天与各行星会合时的断语，按盘面取用。Robson 标题里的黄经是 1920 年的位置，断合相用自己算的恒星黄经，不要用书中数字。
 - 同一对行星的相位，书里在两颗星各自的章里都有一条，所以一个相位键通常返回两篇。
+
+## 主题定位与引用
+
+主题用 `listTopics()` 枚举，`findByTopic('house-rulers')` 和 `findByTopic('topic/house-rulers')` 等价。两书的主题目录与盘面因子分开，不能用主题命中代替缺失的具体因子。保留盘面实际相位，另列适用的书中相位类别。
+
+```ts
+import { findByTopic, getBook, getEntry } from 'xpdj-ts-lib';
+
+for (const hit of findByTopic('house-rulers')) {
+  if (hit.scope !== 'natal') continue;
+  const { path, bookId, entryId, scope, condition, paragraph } = hit;
+  const entry = await getEntry(bookId, entryId);
+  if (!entry) continue;
+  const original = entry.content.split(/\n{2,}/)[paragraph - 1];
+  const translation = entry.translation?.split(/\n{2,}/)[paragraph - 1];
+  console.log({
+    id: 'xpdj-ts-lib/doc/' + encodeURIComponent(path), scope, condition, paragraph,
+    original, sourceUrl: entry.sourceUrl,
+    ...(translation && { translation, translationBy: getBook(bookId)?.translation?.by }),
+  });
+}
+```
+
+例如 `sepharial/19` 的第 14 段把第七宫主与定位星用于特定婚姻问题。引文从命中段起读，须保留前后文里的条件。读全文时调用 `getDocMarkdown(hit.path)`，编者写的 `condition` 和 `scope` 另列。未知主题返回空数组，未译篇只取英文。各主题范围与取法见 [README](README.md)。
 
 ## 译文层
 
