@@ -337,7 +337,7 @@ switch (pkg.name) {
     assert.equal(catalog.system, 'astrology');
     assert(catalog.sources.length > 0 && catalog.sources.every((s) => /^[a-f0-9]{64}$/.test(s.sha256)));
     const books = entry.getBooks();
-    assert.deepEqual(books.map((book) => book.id), ['mos', 'tetrabiblos', 'sepharial']);
+    assert.deepEqual(books.map((book) => book.id), ['mos', 'tetrabiblos', 'sepharial', 'robson', 'leo']);
     assert.equal(books.length, catalog.totals.books);
     await checkDocs(entry);
     assert.equal(counts.documents, catalog.totals.entries);
