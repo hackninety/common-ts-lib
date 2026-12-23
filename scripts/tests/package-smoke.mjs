@@ -330,6 +330,50 @@ switch (pkg.name) {
     counts.chars = chars;
     break;
   }
+  case 'xpdj-ts-lib': {
+    // 逐篇读正文核对字数与总数，再验因子索引、英文与中文篇名检索。
+    const catalog = entry.getCatalog();
+    assert.equal(catalog.corpus, 'xpdj');
+    assert.equal(catalog.system, 'astrology');
+    assert(catalog.sources.length > 0 && catalog.sources.every((s) => /^[a-f0-9]{64}$/.test(s.sha256)));
+    const books = entry.getBooks();
+    assert.deepEqual(books.map((book) => book.id), ['mos', 'tetrabiblos', 'sepharial']);
+    assert.equal(books.length, catalog.totals.books);
+    await checkDocs(entry);
+    assert.equal(counts.documents, catalog.totals.entries);
+    let chars = 0;
+    let translated = 0;
+    for (const book of books) {
+      const entries = entry.getEntries(book.id);
+      assert.equal(entries.length, book.entryCount, book.id);
+      for (const meta of entries) {
+        const full = await entry.getEntry(book.id, meta.id);
+        assert.equal(Array.from(full.content).length, meta.chars, `${book.id}/${meta.id}: chars differ from index`);
+        assert.equal(meta.translated, typeof full.translation === 'string', `${book.id}/${meta.id}: translation flag`);
+        chars += meta.chars;
+        if (meta.translated) translated++;
+      }
+    }
+    assert.equal(chars, catalog.totals.chars);
+    assert.equal(translated, catalog.totals.translated);
+    // Every factor key must resolve to readable entries after a standalone install.
+    const factors = entry.listFactors();
+    assert.equal(factors.length, catalog.totals.factors);
+    for (const factor of factors) assert.equal(entry.findByFactor(factor.key).length, factor.count, factor.key);
+    const [venus] = entry.findByFactor('planet-in-sign/venus/aries');
+    assert.equal(venus?.bookId, 'mos');
+    assert.match((await entry.getEntry(venus.bookId, venus.entryId)).content, /^Venus in Aries\b/);
+    assert.deepEqual(entry.findByFactor('aspect/moon/sun/hard'), entry.findByFactor('aspect/sun/moon/hard'));
+    assert(entry.findByFactor('planet-in-house/saturn/7').length > 0);
+    assert((await entry.searchEntries('prorogator', { scope: 'text' })).total > 0);
+    assert.equal((await entry.searchEntries('金星在白羊座', { scope: 'title' })).total, 1);
+    assert.equal(await entry.getEntry('mos', '__missing__'), undefined);
+    counts.books = books.length;
+    counts.chars = chars;
+    counts.factors = factors.length;
+    counts.translated = translated;
+    break;
+  }
   default: throw new Error(`Add a package smoke check for ${pkg.name}`);
 }
 

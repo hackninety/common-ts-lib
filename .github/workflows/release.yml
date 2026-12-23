@@ -19,6 +19,7 @@ on:
           - tarot-ts-lib
           - tbss-ts-lib
           - wiki-ts-lib
+          - xpdj-ts-lib
           - zwdj-ts-lib
           - zslj-ts-lib
 

@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    {
+      "file": "mos-1918-archive-djvu.txt",
+      "url": "https://archive.org/download/messageofstarses00heiniala/messageofstarses00heiniala_djvu.txt",
+      "retrievedAt": "2026-12-23",
+      "bytes": 1100178,
+      "sha256": "baa768ab647659fbd6f158aad097bbdcb3979e6be2e49023980681465f56b6e0",
+      "note": "archive.org 条目 messageofstarses00heiniala（Third Edition，Copyright 1918）的扫描 OCR 全文，只作比对用"
+    },
+    {
+      "file": "mos-rf-moseng01.htm",
+      "url": "https://www.rosicrucian.com/mos/moseng01.htm",
+      "retrievedAt": "2026-12-23",
+      "bytes": 81965,
+      "sha256": "ea0b471be24c6069fc5e359b1e94e122c2c660d5850aa7bd504d4cfed847505e",
+      "note": "Rosicrucian Fellowship 网站《The Message of the Stars》第 1 页（windows-1252）"
+    },
+    {
+      "file": "mos-rf-moseng02.htm",
+      "url": "https://www.rosicrucian.com/mos/moseng02.htm",
+      "retrievedAt": "2026-12-23",
+      "bytes": 100320,
+      "sha256": "19200c621987a8ce9a554780413bf6c7c8fd2020873bc4a62805f260720388e5",
+      "note": "Rosicrucian Fellowship 网站《The Message of the Stars》第 2 页（windows-1252）"
+    },
+    {
+      "file": "mos-rf-moseng03.htm",
+      "url": "https://www.rosicrucian.com/mos/moseng03.htm",
+      "retrievedAt": "2026-12-23",
+      "bytes": 110380,
+      "sha256": "695975237cb5954e1c2a8bbce53b690387c7dda855928dfc9d023f9a8796da38",
+      "note": "Rosicrucian Fellowship 网站《The Message of the Stars》第 3 页（windows-1252）"
+    },
+    {
+      "file": "mos-rf-moseng04.htm",
+      "url": "https://www.rosicrucian.com/mos/moseng04.htm",
+      "retrievedAt": "2026-12-23",
+      "bytes": 97352,
+      "sha256": "431ee32ac77506322c613b046c140307e388b545aa928f33da45ff0134b40fbc",
+      "note": "Rosicrucian Fellowship 网站《The Message of the Stars》第 4 页（windows-1252）"
+    },
+    {
+      "file": "mos-rf-moseng05.htm",
+      "url": "https://www.rosicrucian.com/mos/moseng05.htm",
+      "retrievedAt": "2026-12-23",
+      "bytes": 86465,
+      "sha256": "15185fb075aa02b4d4ce53e17e52fb5b7079f0fcfb3e61cbe1dfbd8c21d24aec",
+      "note": "Rosicrucian Fellowship 网站《The Message of the Stars》第 5 页（windows-1252）"
+    },
+    {
+      "file": "mos-rf-moseng06.htm",
+      "url": "https://www.rosicrucian.com/mos/moseng06.htm",
+      "retrievedAt": "2026-12-23",
+      "bytes": 95185,
+      "sha256": "0b65620fd8974c3e63d08b1aa60190d86251db444cbdf1f26a29f8651d39b830",
+      "note": "Rosicrucian Fellowship 网站《The Message of the Stars》第 6 页（windows-1252）"
+    },
+    {
+      "file": "mos-rf-moseng07.htm",
+      "url": "https://www.rosicrucian.com/mos/moseng07.htm",
+      "retrievedAt": "2026-12-23",
+      "bytes": 102390,
+      "sha256": "299a097d3f3812f0debe39cefe6488c9ff47d1b80624f06c4538bf3b2d468814",
+      "note": "Rosicrucian Fellowship 网站《The Message of the Stars》第 7 页（windows-1252）"
+    },
+    {
+      "file": "mos-rf-moseng08.htm",
+      "url": "https://www.rosicrucian.com/mos/moseng08.htm",
+      "retrievedAt": "2026-12-23",
+      "bytes": 99249,
+      "sha256": "3fed814898ac6f801f068796f44394a6764f35cb03585eff92ff2b8c066f1839",
+      "note": "Rosicrucian Fellowship 网站《The Message of the Stars》第 8 页（windows-1252）"
+    },
+    {
+      "file": "mos-rf-moseng09.htm",
+      "url": "https://www.rosicrucian.com/mos/moseng09.htm",
+      "retrievedAt": "2026-12-23",
+      "bytes": 99848,
+      "sha256": "927a4086f9e641d631cd63b0c4ede86975a155cc9b49266d48c2f6f82372f566",
+      "note": "Rosicrucian Fellowship 网站《The Message of the Stars》第 9 页（windows-1252）"
+    },
+    {
+      "file": "mos-rf-moseng10.htm",
+      "url": "https://www.rosicrucian.com/mos/moseng10.htm",
+      "retrievedAt": "2026-12-23",
+      "bytes": 91947,
+      "sha256": "4c623772eef5f7bcd787884eb34c17b230b2211a9c92694eadf4bf11a42234de",
+      "note": "Rosicrucian Fellowship 网站《The Message of the Stars》第 10 页（windows-1252）"
+    },
+    {
+      "file": "mos-rf-moseng11.htm",
+      "url": "https://www.rosicrucian.com/mos/moseng11.htm",
+      "retrievedAt": "2026-12-23",
+      "bytes": 71194,
+      "sha256": "288219b445a2988c139da83bb7192a46d47ee2358f7722a6ef6b3405f9b0243b",
+      "note": "Rosicrucian Fellowship 网站《The Message of the Stars》第 11 页（windows-1252）"
+    },
+    {
+      "file": "sepharial-astrology-pg46963.txt",
+      "url": "https://www.gutenberg.org/cache/epub/46963/pg46963.txt",
+      "retrievedAt": "2026-12-23",
+      "bytes": 235871,
+      "sha256": "d12fc143f5afb9bdc66b22dc6db028424a288c1f504c173675391ba686118d7f",
+      "note": "Project Gutenberg #46963 纯文本（UTF-8）"
+    },
+    {
+      "file": "tetrabiblos-ashmand-pg70850.txt",
+      "url": "https://www.gutenberg.org/cache/epub/70850/pg70850.txt",
+      "retrievedAt": "2026-12-23",
+      "bytes": 552667,
+      "sha256": "9acc3da34642eb0a54d8b14224bfa52017aec6bb7f8c0558f50e8492ed226fc1",
+      "note": "Project Gutenberg #70850 纯文本（UTF-8）"
+    }
+  ]
+}

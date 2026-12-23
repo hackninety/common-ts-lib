@@ -1,0 +1,6 @@
+# 待译分片由 scripts/export-for-translation.mjs 生成，随时可以重出
+translations/*/_todo/
+# 原始文件不进 Git：地址、取回日期、字节数与 sha256 记在 sources/SOURCES.json，用 scripts/fetch-sources.mjs 取回
+sources/*
+!sources/SOURCES.json
+!sources/.gitattributes

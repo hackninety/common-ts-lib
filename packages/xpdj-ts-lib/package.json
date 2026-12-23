@@ -1,0 +1,60 @@
+{
+  "name": "xpdj-ts-lib",
+  "version": "0.1.0",
+  "description": "西洋星盘典籍原文库：Heindel《The Message of the Stars》（行星落宫、落座、相位逐条成篇）、托勒密《Tetrabiblos》Ashmand 英译、Sepharial《Astrology》；按行星落座／落宫／相位等星盘因子检索，带中文篇名与可选的中文译文层 — Western astrology classics corpus with chart-factor index",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "data",
+    "README.md",
+    "INTEGRATION.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "gen": "node scripts/gen-data.mjs",
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "node --test test/*.test.mjs",
+    "prepack": "npm run build"
+  },
+  "keywords": [
+    "西洋占星",
+    "星盘",
+    "行星落座",
+    "行星落宫",
+    "相位",
+    "典籍语料库",
+    "astrology",
+    "horoscope",
+    "natal chart",
+    "tetrabiblos",
+    "message of the stars",
+    "corpus",
+    "classics"
+  ],
+  "author": "hackninety",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^24.12.0",
+    "opencc-js": "1.4.2",
+    "typescript": "~5.9.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hackninety/common-ts-lib.git",
+    "directory": "packages/xpdj-ts-lib"
+  }
+}
