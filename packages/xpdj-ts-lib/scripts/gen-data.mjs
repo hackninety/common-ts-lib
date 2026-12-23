@@ -1,14 +1,15 @@
-// 从 sources/（原始文件）与 translations/（译文分片）整理出 data/：
+// 从 sources/（原始文件）、editions/（校录本）与 translations/（译文分片）整理出 data/：
 //   catalog.json            书目与篇目（含每篇的因子标签、是否已有译文）
 //   books/<id>.json         entryId → 英文正文
 //   books/<id>.zh.json      entryId → 中文译文（该书有译文时才有）
 //   factors.json            因子键 → [{ bookId, entryId }]，按书、篇序
 //   fold.json               简繁折叠表（只用于检索）
 //
-// 生成结果只取决于 sources/、translations/ 与本目录的脚本，与本机时间无关，可重复；取回日期取自 sources/SOURCES.json。
+// 生成结果只取决于 sources/、editions/、translations/ 与本目录的脚本，与本机时间无关，可重复；取回日期取自 sources/SOURCES.json。
 // 原始文件只当文本解析。各书的解析规则见：
 //   mos.mjs（分篇）、mos-blocks.mjs（网页块流）、mos-titles.mjs（章节与中文篇名）、collate.mjs（与 1918 年版比对）
 //   gutenberg.mjs（Tetrabiblos 与 Sepharial 两部 Project Gutenberg 文本）
+//   editions.mjs（校录本的读取与逐段核对）、robson.mjs、leo.mjs（据 editions/ 的校录本分篇）
 // 用法：node scripts/gen-data.mjs
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -18,7 +19,9 @@ import * as OpenCC from 'opencc-js';
 import { KINDS, PLANETS, PLANET_ZH, SIGNS, SIGN_ZH, factorKey, houseZh, isFactorKey } from './astro.mjs';
 import { BOOKS, CORPUS } from './books.mjs';
 import { parseSepharial, parseTetrabiblos } from './gutenberg.mjs';
+import { parseLeo } from './leo.mjs';
 import { THRESHOLD, parseMos } from './mos.mjs';
+import { parseRobson } from './robson.mjs';
 import { loadTranslations } from './translations.mjs';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -119,21 +122,44 @@ function buildMos() {
   return { entries, notes, collation, report: { result, coverage, tally } };
 }
 
+// ───────────────────────── 据校录本分篇的书 ─────────────────────────
+
+/** 书目配置 notes 里的 @@NAME@@ 换成生成时算出的话 */
+const fillNotes = (id, values) => BOOKS.find((b) => b.id === id).notes.map((note) => {
+  const slot = /^@@([A-Z]+)@@$/.exec(note)?.[1];
+  if (!slot) return note;
+  if (!values[slot]) throw new Error(`${id}：notes 里的 ${note} 没有对应的内容`);
+  return values[slot];
+});
+function buildEdition(id, parse, extraNotes = () => ({})) {
+  const { entries, check } = parse(readFileSync(path.join(root, 'editions', `${id}.txt`), 'utf8'), (file) => readSource(file).toString('utf8'));
+  const CHECK = `校录本 ${check.paragraphs} 段、${check.words} 词，逐段与 OCR 原文比对，按词序对齐，平均覆盖率 ${check.meanCoverage}；其中 ${check.fromImage} 段 OCR 认坏较多，据扫描页面图定字，覆盖率低于门槛。`;
+  return { entries, notes: fillNotes(id, { CHECK, ...extraNotes(entries) }), check: { id, ...check } };
+}
+const buildRobson = () => buildEdition('robson', parseRobson, (entries) => {
+  const untagged = entries.filter((e) => e.group.startsWith('第五章 ·') && !e.factors.length);
+  return { UNTAGGED: `星团、星云与现行星表里没有正式星名的恒星照样成篇，但不打因子标签，共 ${untagged.length} 篇：${untagged.map((e) => e.title).join('、')}。` };
+});
+
 // ───────────────────────── 汇总 ─────────────────────────
 
 const PARSERS = {
   mos: buildMos,
   tetrabiblos: () => ({ entries: parseTetrabiblos(readSource('tetrabiblos-ashmand-pg70850.txt').toString('utf8')) }),
   sepharial: () => ({ entries: parseSepharial(readSource('sepharial-astrology-pg46963.txt').toString('utf8')) }),
+  robson: buildRobson,
+  leo: () => buildEdition('leo', parseLeo),
 };
 
 const corpusChars = new Set();
 const factorIndex = new Map();
 const books = [];
 let mosReport;
+const checks = [];
 for (const cfg of BOOKS) {
   const parsed = PARSERS[cfg.id]();
   if (parsed.report) mosReport = parsed.report;
+  if (parsed.check) checks.push(parsed.check);
   const { entries } = parsed;
   if (!entries.length) throw new Error(`${cfg.id}：没有整理出任何篇`);
   const width = Math.max(2, String(entries.length).length);
@@ -182,7 +208,7 @@ const unused = SOURCES.filter((s) => !usedSources.has(s.file)).map((s) => s.file
 if (unused.length) throw new Error(`SOURCES.json 登记了却没有用到的文件：${unused.join('、')}`);
 
 // 因子索引：键按 类别、行星、星座、宫位 的固定次序排，条目按书、篇序
-const TYPE_ORDER = ['planet', 'sign', 'house', 'rising', 'planet-in-sign', 'planet-in-house', 'aspect'];
+const TYPE_ORDER = ['planet', 'sign', 'house', 'rising', 'planet-in-sign', 'planet-in-house', 'aspect', 'star'];
 const rank = (part) => {
   for (const list of [PLANETS, SIGNS, KINDS]) if (list.includes(part)) return list.indexOf(part);
   return Number(part);
@@ -194,6 +220,7 @@ const sortKey = (key) => {
 const compareKeys = (a, b) => {
   const x = sortKey(a);
   const y = sortKey(b);
+  if (a.startsWith('star/') && b.startsWith('star/')) return a < b ? -1 : 1; // 恒星按 slug 字母序
   for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] ?? -1) !== (y[i] ?? -1)) return (x[i] ?? -1) - (y[i] ?? -1);
   return 0;
 };
@@ -244,6 +271,7 @@ for (const [file, text] of outputs) writeFileSync(file, text);
 
 console.log(`data/: ${totals.books} 部书，${totals.entries} 篇，${totals.chars} 字符；因子键 ${totals.factors} 个；已有译文 ${totals.translated} 篇；简繁折叠表 ${Object.keys(fold).length} 字`);
 for (const b of books) console.log(`  ${b.id}: ${b.entryCount} 篇，${b.chars} 字符${b.translation ? `，译文 ${b.translation.entries} 篇（${b.translation.by}）` : ''}`);
+for (const c of checks) console.log(`  ${c.id} 校录本：${c.paragraphs} 段、${c.words} 词，与 OCR 比对平均覆盖率 ${c.meanCoverage}，最低 ${c.minCoverage}，据页面图定字 ${c.fromImage} 段`);
 if (mosReport) {
   const { result, coverage, tally } = mosReport;
   const s = result.stats;

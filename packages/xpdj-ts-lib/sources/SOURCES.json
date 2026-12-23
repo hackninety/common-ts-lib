@@ -112,6 +112,46 @@
       "bytes": 552667,
       "sha256": "9acc3da34642eb0a54d8b14224bfa52017aec6bb7f8c0558f50e8492ed226fc1",
       "note": "Project Gutenberg #70850 纯文本（UTF-8）"
+    },
+    {
+      "file": "robson-1923-dli-djvu.txt",
+      "url": "https://archive.org/download/in.ernet.dli.2015.128091/2015.128091.The-Fixed-Stars-And-Constellations-In-Astrology_djvu.txt",
+      "retrievedAt": "2026-12-24",
+      "bytes": 367526,
+      "sha256": "11fcaf0548f3eba4959277316fb3305144713a9e049cb9b0408d9fc769ec4f0f",
+      "note": "archive.org 条目 in.ernet.dli.2015.128091（Cecil Palmer，1923）的扫描 OCR 全文；扫描缺第 55、69、120、135 页"
+    },
+    {
+      "file": "robson-1923-tess-djvu.txt",
+      "url": "https://archive.org/download/the-fixed-stars-and-constellations-in-astrology-1/The-Fixed-Stars-and-Constellations-in-Astrology%20(1)_djvu.txt",
+      "retrievedAt": "2026-12-24",
+      "bytes": 363534,
+      "sha256": "2811a1bc4712b79f5075b74ba33a41ab1659928d497d7bcfd0c2a4ac23dd6e2d",
+      "note": "archive.org 条目 the-fixed-stars-and-constellations-in-astrology-1 的 OCR 全文（同一扫描件，另一次识别），与上一份对读"
+    },
+    {
+      "file": "robson-p120-cow-aldebaran.html",
+      "url": "https://web.archive.org/web/20251211020224id_/https://www.constellationsofwords.com/aldebaran/",
+      "retrievedAt": "2026-12-24",
+      "bytes": 53084,
+      "sha256": "bc5d7495cbe6c9048da5d74402cf24a02d6265e74f6e64cd8065352979584d57",
+      "note": "constellationsofwords.com Aldebaran 条目页（互联网档案馆存档），内有注明出自 Robson 第 120 页的引文，用来补扫描缺页"
+    },
+    {
+      "file": "robson-p135-cow-altair.html",
+      "url": "https://web.archive.org/web/20260305082026id_/https://www.constellationsofwords.com/altair/",
+      "retrievedAt": "2026-12-24",
+      "bytes": 44269,
+      "sha256": "c99f1fbf2ad37a1ca546e13e246ddd9319ebf083423322db7c36e5f4875b4189",
+      "note": "constellationsofwords.com Altair 条目页（互联网档案馆存档），内有注明出自 Robson 第 135 页的引文，用来补扫描缺页"
+    },
+    {
+      "file": "leo-judge-1928-ia-djvu.txt",
+      "url": "https://archive.org/download/howtojudgenativi00leoa/howtojudgenativi00leoa_djvu.txt",
+      "retrievedAt": "2026-12-24",
+      "bytes": 846038,
+      "sha256": "3a855f8eb3b907931b41c0cc55107e5cc3b4ebee9ff3ee8a188a63a361f21952",
+      "note": "archive.org 条目 howtojudgenativi00leoa（“Modern Astrology” Office，1928 年第四版）的扫描 OCR 全文"
     }
   ]
 }

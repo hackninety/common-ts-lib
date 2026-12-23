@@ -19,12 +19,16 @@ export const factorKey = {
   rising: (s) => `rising/${s}`,
   planetInSign: (p, s) => `planet-in-sign/${p}/${s}`,
   planetInHouse: (p, n) => `planet-in-house/${p}/${n}`,
+  star: (slug) => `star/${slug}`,
   /** 两星按 PLANETS 的固定次序排列 */
   aspect: (a, b, kind) => {
     const [p1, p2] = [a, b].sort((x, y) => PLANETS.indexOf(x) - PLANETS.indexOf(y));
     return `aspect/${p1}/${p2}/${kind}`;
   },
 };
+
+/** 恒星因子里的 slug：现行星名小写、空格换连字符 */
+export const isStarSlug = (x) => /^[a-z]+(?:-[a-z]+)*$/.test(x);
 
 /** 因子键是否合乎约定的写法（gen 与测试共用） */
 export function isFactorKey(key) {
@@ -39,6 +43,7 @@ export function isFactorKey(key) {
     case 'planet-in-sign': return part.length === 3 && p(part[1]) && s(part[2]);
     case 'planet-in-house': return part.length === 3 && p(part[1]) && h(part[2]);
     case 'aspect': return part.length === 4 && p(part[1]) && p(part[2]) && PLANETS.indexOf(part[1]) < PLANETS.indexOf(part[2]) && KINDS.includes(part[3]);
+    case 'star': return part.length === 2 && isStarSlug(part[1]);
     default: return false;
   }
 }

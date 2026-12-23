@@ -1,9 +1,12 @@
+import { STAR_NAMES } from './stars.js';
+
 /**
  * 星盘因子键的写法、规范化与中文说法。
  *
  *   planet/<p>  sign/<s>  house/<n>  rising/<s>
  *   planet-in-sign/<p>/<s>  planet-in-house/<p>/<n>
  *   aspect/<p1>/<p2>/<kind>   两星按 PLANETS 的固定次序；kind 为 conjunction（合相、平行）、harmonious（六合、三合）、hard（刑、冲）
+ *   star/<slug>   恒星；slug 为现行星名的小写，空格换成连字符，如 star/deneb-algedi
  */
 export const PLANETS = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'] as const;
 export const SIGNS = ['aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo', 'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces'] as const;
@@ -27,9 +30,10 @@ const isPlanet = (x: string | undefined): x is Planet => (PLANETS as readonly st
 const isSign = (x: string | undefined): x is Sign => (SIGNS as readonly string[]).includes(x ?? '');
 const isKind = (x: string | undefined): x is AspectKind => (ASPECT_KINDS as readonly string[]).includes(x ?? '');
 const isHouse = (x: string | undefined): x is string => /^(?:[1-9]|1[0-2])$/.test(x ?? '');
+const isStar = (x: string | undefined): x is string => /^[a-z]+(?:-[a-z]+)*$/.test(x ?? '');
 
 /**
- * 把因子键整理成规范写法：去首尾空白、转小写，相位的两颗星按固定次序排好。
+ * 把因子键整理成规范写法：去首尾空白、转小写，相位的两颗星按固定次序排好，恒星名里的空格换成连字符。
  * 写法不合约定的返回 undefined。
  */
 export function normalizeFactorKey(key: string): string | undefined {
@@ -46,11 +50,15 @@ export function normalizeFactorKey(key: string): string | undefined {
       const [p1, p2] = PLANETS.indexOf(a) < PLANETS.indexOf(b) ? [a, b] : [b, a];
       return `aspect/${p1}/${p2}/${c}`;
     }
+    case 'star': {
+      const slug = a?.trim().replace(/[\s_]+/g, '-');
+      return part.length === 2 && isStar(slug) ? `star/${slug}` : undefined;
+    }
     default: return undefined;
   }
 }
 
-/** 因子键的中文说法，如 `planet-in-house/saturn/7` →「土星在第七宫」；写法不合约定的返回 undefined */
+/** 因子键的中文说法，如 `planet-in-house/saturn/7` →「土星在第七宫」，`star/regulus` →「恒星轩辕十四（Regulus）」；写法不合约定的返回 undefined */
 export function factorLabel(key: string): string | undefined {
   const normalized = normalizeFactorKey(key);
   if (!normalized) return undefined;
@@ -63,6 +71,10 @@ export function factorLabel(key: string): string | undefined {
     case 'rising': return `上升${SIGN_ZH[a]}`;
     case 'planet-in-sign': return `${PLANET_ZH[a]}在${SIGN_ZH[b]}`;
     case 'planet-in-house': return `${PLANET_ZH[a]}在${house(b)}`;
+    case 'star': {
+      const star = STAR_NAMES[a];
+      return star ? `恒星${star[0]}（${star[1]}）` : `恒星 ${a.split('-').map((w) => w[0]!.toUpperCase() + w.slice(1)).join(' ')}`;
+    }
     default: return `${PLANET_ZH[a]}与${PLANET_ZH[b]}：${KIND_ZH[c]}`;
   }
 }

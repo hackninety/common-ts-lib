@@ -7,7 +7,10 @@ import {
   PLANETS, SIGNS, factorLabel, findByFactor, foldText, getBook, getBooks, getCatalog, getDocMarkdown, getDocsManifest,
   getEntries, getEntry, getEntryMeta, listFactors, normalizeFactorKey, searchEntries,
 } from '../dist/index.js';
+import { STAR_NAMES } from '../dist/stars.js';
 import { isFactorKey } from '../scripts/astro.mjs';
+import { parseEdition, verifyEdition } from '../scripts/editions.mjs';
+import { ROBSON_STARS } from '../scripts/robson-titles.mjs';
 import { fingerprint, loadTranslations } from '../scripts/translations.mjs';
 
 const NINE = PLANETS.slice(0, 9);
@@ -16,15 +19,15 @@ test('总表、书目与篇数', () => {
   const catalog = getCatalog();
   assert.equal(catalog.corpus, 'xpdj');
   assert.equal(catalog.system, 'astrology');
-  assert.equal(catalog.sources.length, 14);
+  assert.equal(catalog.sources.length, 19);
   for (const s of catalog.sources) {
-    assert.match(s.url, /^https:\/\/(www\.rosicrucian\.com|archive\.org|www\.gutenberg\.org)\//);
+    assert.match(s.url, /^https:\/\/(www\.rosicrucian\.com|archive\.org|web\.archive\.org|www\.gutenberg\.org)\//);
     assert.match(s.retrievedAt, /^\d{4}-\d{2}-\d{2}$/);
     assert.match(s.sha256, /^[a-f0-9]{64}$/);
   }
   assert.doesNotMatch(catalog.rights, /须核对|须确认/);
   const books = getBooks();
-  assert.deepEqual(books.map((b) => b.id), ['mos', 'tetrabiblos', 'sepharial']);
+  assert.deepEqual(books.map((b) => b.id), ['mos', 'tetrabiblos', 'sepharial', 'robson', 'leo']);
   assert.equal(books.length, catalog.totals.books);
   assert.equal(books.reduce((sum, b) => sum + b.entryCount, 0), catalog.totals.entries);
   assert.equal(getBook('mos')?.entryCount, 548);
@@ -32,9 +35,14 @@ test('总表、书目与篇数', () => {
   assert.equal(getBook('tetrabiblos')?.translation, undefined);
   assert.equal(getBook('tetrabiblos')?.entryCount, 76);
   assert.equal(getBook('sepharial')?.entryCount, 30);
+  assert.equal(getBook('robson')?.entryCount, 119);
+  assert.deepEqual(getBook('robson')?.translation, { language: 'zh-Hans', by: 'Claude（Anthropic，claude-opus-5-6）', entries: 111 });
+  assert.equal(getBook('leo')?.entryCount, 160);
+  assert.deepEqual(getBook('leo')?.translation, { language: 'zh-Hans', by: 'Claude（Anthropic，claude-opus-5-6）', entries: 160 });
   for (const b of books) {
     assert.equal(b.language, 'en');
     assert.ok(b.notes.length > 0 && b.summary && b.edition);
+    assert.ok(b.notes.every((note) => !note.includes('@@')), b.id);
     assert.ok(!('file' in b) && !('entries' in b) && !('translationFile' in b));
   }
   const collation = getBook('mos').collation;
@@ -55,9 +63,10 @@ test('篇目与正文一一对应，正文没有网页残留', async () => {
       assert.ok(entry && entry.content.length > 0, where);
       assert.equal(Array.from(entry.content).length, meta.chars, where);
       assert.ok(meta.title && meta.titleOriginal, where);
-      assert.match(meta.sourceUrl, /^https:\/\/(www\.rosicrucian\.com\/mos\/moseng\d\d\.htm|www\.gutenberg\.org\/ebooks\/\d+|archive\.org\/details\/messageofstarses00heiniala\/page\/\d+)/, where);
+      assert.match(meta.sourceUrl, /^https:\/\/(www\.rosicrucian\.com\/mos\/moseng\d\d\.htm|www\.gutenberg\.org\/ebooks\/\d+|archive\.org\/details\/messageofstarses00heiniala\/page\/\d+|archive\.org\/details\/(?:in\.ernet\.dli\.2015\.128091|howtojudgenativi00leoa)\/page\/n\d+\/mode\/1up$)/, where);
       assert.doesNotMatch(entry.content, /<\/?[a-z][^>]*>|&nbsp;|&amp;|&quot;/i, where);
       assert.doesNotMatch(entry.content, /Project Gutenberg|Click here to|Continued on next page/i, where);
+      assert.doesNotMatch(entry.content, /\[\[p\d+\]\]|^## /m, where); // 校录本的换页标记与标题行不入库
       assert.equal(entry.content, entry.content.trim(), where);
       for (const key of meta.factors) assert.ok(isFactorKey(key), `${where} ${key}`);
       assert.equal(meta.translated, entry.translation !== undefined, where);
@@ -156,6 +165,98 @@ test('Tetrabiblos 与 Sepharial 的分篇', async () => {
   assert.match((await getEntry('sepharial', houses.id)).content, /The Seventh House has dominion over marriage/);
 });
 
+test('恒星因子：Robson 的星名条目', async () => {
+  const stars = listFactors('star/');
+  assert.equal(stars.length, 88);
+  // 因子键、中文名表与 robson-titles.mjs 的星名表三处一致
+  const slugs = [...new Set(ROBSON_STARS.flatMap((row) => row[6].split(' ').filter(Boolean)))].sort();
+  assert.deepEqual(stars.map((f) => f.key), slugs.map((slug) => `star/${slug}`));
+  assert.deepEqual(Object.keys(STAR_NAMES).sort(), slugs);
+  for (const [slug, [zh, name]] of Object.entries(STAR_NAMES)) {
+    assert.equal(name.toLowerCase().replaceAll(' ', '-'), slug);
+    assert.equal(factorLabel(`star/${slug}`), `恒星${zh}（${name}）`);
+    const hits = findByFactor(`star/${slug}`);
+    assert.ok(hits.length >= 1 && hits.every((h) => h.bookId === 'robson'), slug);
+    assert.ok(hits.some((h) => h.title.includes(zh)), `${slug} ${zh}`);
+  }
+  // 原书用旧名，因子键用今名
+  const lead = { regulus: 'Regulus. α Leonis.', 'rigil-kentaurus': 'Bungula. α Centauri.', hadar: 'Agena. β Centauri.', zubenelgenubi: 'Scale, South. α Libræ.', deneb: 'Deneb Adige. α Cygni.', okab: 'Deneb. ζ Aquilæ.' };
+  for (const [slug, title] of Object.entries(lead)) {
+    const hits = findByFactor(`star/${slug}`);
+    assert.equal(hits.length, 1, slug);
+    assert.ok(hits[0].titleOriginal.startsWith(title), slug);
+  }
+  assert.match((await getEntry('robson', findByFactor('star/regulus')[0].entryId)).content, /one of the four Royal Stars of the Persians/);
+  // 一条管两颗星的挂两个键
+  assert.deepEqual(findByFactor('star/asellus-borealis'), findByFactor('star/asellus-australis'));
+  assert.equal(findByFactor('star/alnilam').length, 2);
+  // 写法：不分大小写，空格、下划线当连字符；没有的给空数组
+  assert.equal(normalizeFactorKey('Star/Deneb Algedi'), 'star/deneb-algedi');
+  assert.deepEqual(findByFactor('star/deneb_algedi'), findByFactor('star/deneb-algedi'));
+  assert.equal(normalizeFactorKey('star/deneb/algedi'), undefined);
+  assert.equal(normalizeFactorKey('star/'), undefined);
+  assert.deepEqual(findByFactor('star/kaus-media'), []);
+  assert.equal(factorLabel('star/kaus-media'), '恒星 Kaus Media');
+  // 111 个星名条目都有译文，其中 23 条（星团、星云与没有正式星名的恒星）不打标签
+  const chapter = getEntries('robson').filter((e) => e.group === '第五章 · 恒星、星云与星团');
+  assert.equal(chapter.length, 111);
+  assert.ok(chapter.every((e) => e.translated));
+  assert.equal(chapter.filter((e) => !e.factors.length).length, 23);
+  // 扫描缺页在篇内注明，不补写
+  for (const slug of ['aldebaran', 'altair']) assert.match((await getEntry('robson', findByFactor(`star/${slug}`)[0].entryId)).content, /^\[[^\]]*\bp(?:age|\.) ?1(?:20|35)\b[^\]]*\]$/m, slug);
+});
+
+test('Alan Leo 的行星落宫与上升星座', async () => {
+  const leo = getEntries('leo');
+  for (const p of NINE) {
+    for (let n = 1; n <= 12; n++) {
+      const hits = findByFactor(`planet-in-house/${p}/${n}`);
+      assert.deepEqual(hits.map((h) => h.bookId), ['mos', 'leo'], `${p} ${n}`);
+    }
+  }
+  assert.equal(leo.filter((e) => e.factors.some((k) => k.startsWith('planet-in-house/'))).length, 108);
+  for (let n = 1; n <= 12; n++) assert.ok(findByFactor(`house/${n}`).some((h) => h.bookId === 'leo'), `house/${n}`);
+  for (const s of SIGNS) assert.equal(findByFactor(`rising/${s}`).filter((h) => h.bookId === 'leo').length, 2, s);
+  assert.ok(leo.every((e) => e.translated));
+  const saturn = await getEntry('leo', findByFactor('planet-in-house/saturn/7')[1].entryId);
+  assert.equal(saturn.title, '土星在第七宫');
+  assert.match(saturn.content, /^Saturn in the seventh house shows a faithful partner/);
+  assert.match(saturn.translation, /^土星在第七宫，显示伴侣忠实/);
+  assert.match(saturn.sourceUrl, /\/howtojudgenativi00leoa\/page\/n\d+\//);
+});
+
+test('译文与原文段落一一对应（Robson、Alan Leo）', async () => {
+  for (const id of ['robson', 'leo']) {
+    for (const meta of getEntries(id)) {
+      if (!meta.translated) continue;
+      const entry = await getEntry(id, meta.id);
+      const count = (text) => text.split(/\n{2,}/).length;
+      assert.equal(count(entry.translation), count(entry.content), `${id}/${meta.id}`);
+      assert.match(entry.translation, /[\u4e00-\u9fff]/, `${id}/${meta.id}`);
+    }
+  }
+});
+
+test('校录本：读取与逐段核对', () => {
+  const ocr = 'Notes. A triple star, flushed white and ultramarine, situated on the body of the Lion.\nIt was one of the four Royal Stars of the Persians when it marked the summer solstice.';
+  const good = '说明行\n\n## a | 12 | Regulus\n\nNotes. A triple star, flushed white and [[p013]]ultramarine, situated on the body of the Lion.\n\n[Editor: page missing.]\n';
+  const sections = parseEdition(good);
+  assert.deepEqual([...sections.keys()], ['a']);
+  assert.equal(sections.get('a').page, 12);
+  assert.equal(sections.get('a').content, 'Notes. A triple star, flushed white and ultramarine, situated on the body of the Lion.\n\n[Editor: page missing.]');
+  assert.deepEqual(sections.get('a').paragraphs.map((p) => p.note), [false, true]);
+  assert.throws(() => parseEdition(`${good}\n${good}`), /键 a 重复/);
+  assert.throws(() => parseEdition('## a | Regulus\n\ntext'), /标题行写法不对/);
+  assert.throws(() => parseEdition('## a | 1 | Regulus\n\n## b | 2 | Vega\n\ntext'), /a 没有正文/);
+  const check = verifyEdition(sections.values(), [ocr], { threshold: 0.88 });
+  assert.deepEqual({ paragraphs: check.paragraphs, min: check.minCoverage, fromImage: check.fromImage }, { paragraphs: 1, min: 1, fromImage: 0 });
+  // 编进原文没有的话：不在名单里就报错；名单里的段已经对得上，也报错
+  const forged = parseEdition('## a | 12 | Regulus\n\nNotes. This sentence was never printed anywhere inside the scanned volume and must be rejected.\n');
+  assert.throws(() => verifyEdition(forged.values(), [ocr], { threshold: 0.88, name: 'demo' }), /demo：校录本有 1 段与 OCR 对不上/);
+  assert.equal(verifyEdition(forged.values(), [ocr], { threshold: 0.88, expected: [['a', 'Notes. This sentence']] }).fromImage, 1);
+  assert.throws(() => verifyEdition(sections.values(), [ocr], { threshold: 0.88, expected: [['a', 'Notes. A triple']], name: 'demo' }), /FROM_IMAGE 里这些段已经对得上了/);
+});
+
 test('检索：英文关键词、中文篇名、简繁等价、AND', async () => {
   assert.equal(foldText('金星在白羊座 VENUS'), '金星在白羊座 venus');
   const english = await searchEntries('PROROGATOR hyleg');
@@ -163,12 +264,14 @@ test('检索：英文关键词、中文篇名、简繁等价、AND', async () =>
   assert.equal(english.items[0].bookId, 'tetrabiblos');
   assert.match(english.items[0].excerpt, /prorogat/i);
   const title = await searchEntries('金星在白羊座');
-  assert.equal(title.total, 1);
-  assert.equal(title.items[0].matchedIn, 'title');
+  assert.equal(title.items[0].matchedIn, 'title'); // 篇名命中排在译文命中前面
+  assert.equal((await searchEntries('金星在白羊座', { scope: 'title' })).total, 1);
   assert.equal(title.items[0].titleOriginal, 'Venus in Aries');
   assert.deepEqual(title.items[0].factors, ['planet-in-sign/venus/aries']);
   // 繁体查询对简体篇名；英文原题与大类也在篇名范围内
   assert.equal((await searchEntries('太陽在獅子座')).items[0]?.title, '太阳在狮子座');
+  assert.equal((await searchEntries('軒轅十四')).items[0]?.title, '轩辕十四（Regulus，狮子座α）');
+  assert.ok((await searchEntries('bungula', { scope: 'title' })).items.some((h) => h.factors.includes('star/rigil-kentaurus')));
   assert.equal((await searchEntries('venus in aries', { scope: 'title' })).total, 1);
   assert.equal((await searchEntries('土星 十二宫', { scope: 'title', book: 'mos', limit: 50 })).total, 12);
   const text = await searchEntries('centiloquy', { scope: 'text', book: ['tetrabiblos'] });

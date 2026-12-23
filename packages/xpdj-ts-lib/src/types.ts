@@ -2,7 +2,7 @@ export type JsonRecord = Record<string, unknown>;
 
 /** 篇目元数据（不含正文） */
 export interface EntryMeta {
-  /** 书内序号，两位起补零；《The Message of the Stars》为三位，如 `142` */
+  /** 书内序号，两位起补零；一百篇以上的书为三位，如 `142` */
   id: string;
   /** 中文篇名（本库整理），如「金星在白羊座」 */
   title: string;
@@ -38,7 +38,7 @@ export interface BookMeta {
   sourceUrl: string;
   /** 整理说明：分篇方式、比对结果、未收的部分等 */
   notes: string[];
-  /** 逐段比对的统计（只有《The Message of the Stars》有） */
+  /** 与另一版本逐段比对取舍的统计（只有《The Message of the Stars》有）；校录本与扫描 OCR 的比对结果写在 `notes` 里 */
   collation?: {
     /** 比对所用的来源文件 */
     against: string;
