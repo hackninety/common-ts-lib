@@ -20,6 +20,8 @@ export interface EntryMeta {
   topics: string[];
   /** 是否已有中文译文 */
   translated: boolean;
+  /** 本篇实际译者署名，同一部书的不同篇目可由不同译者完成 */
+  translationBy?: string;
 }
 
 export interface BookMeta {
@@ -88,6 +90,8 @@ export interface DocMeta {
   factors: string[];
   topics: string[];
   translated: boolean;
+  /** 本篇实际译者署名，同一部书的不同篇目可由不同译者完成 */
+  translationBy?: string;
 }
 
 export interface SourceFile {

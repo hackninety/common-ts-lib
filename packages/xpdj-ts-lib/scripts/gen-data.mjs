@@ -195,6 +195,7 @@ for (const cfg of BOOKS) {
       if (text === undefined) continue;
       zh[e.id] = text;
       e.translated = true;
+      e.translationBy = translations.credits[e.id];
       for (const ch of text) corpusChars.add(ch);
     }
     writeJson(path.join(out, 'books', `${cfg.id}.zh.json`), zh);

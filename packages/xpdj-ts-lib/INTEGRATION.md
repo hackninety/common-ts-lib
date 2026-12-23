@@ -99,4 +99,4 @@ for (const hit of findByTopic('house-rulers')) {
 
 ## 译文层
 
-`getEntry()` 在该篇有译文时带 `translation`，`getDocMarkdown()` 默认把译文接在原文后面，小节标题为「## 中文译文（AI 译，<署名>）」；`{ lang: 'en' }` 只要原文，`{ lang: 'zh' }` 只要译文（没有译文时给原文）。引用时原文与译文分开标注：原文是公有领域的原书文字，译文是 AI 译文。每篇是否有译文看 `translated`，全书的译者署名与已译篇数看 `getBook(bookId).translation`。
+`getEntry()` 在该篇有译文时带 `translation`，`getDocMarkdown()` 默认把译文接在原文后面，小节标题为「## 中文译文（AI 译，<署名>）」；`{ lang: 'en' }` 只要原文，`{ lang: 'zh' }` 只要译文（没有译文时给原文）。引用时原文与译文分开标注：原文是公有领域的原书文字，译文是 AI 译文。当前收录的 933 篇都有译文。每篇是否有译文看 `translated`，单篇引用署名用 `translationBy`，全书的译者汇总与已译篇数看 `getBook(bookId).translation`。

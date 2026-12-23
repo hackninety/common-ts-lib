@@ -22,7 +22,7 @@ gen 只读 `translations/<bookId>/` 顶层的 `*.json`；下划线开头的文�
 { "by": "<实际使用的模型名>", "language": "zh-Hans" }
 ```
 
-`by` 是译者署名，写实际使用的模型名；`language` 目前只支持 `zh-Hans`。目录里有译文而缺 `_meta.json` 或 `by` 时 gen 报错。
+`by` 是本书默认译者署名，写实际使用的模型名；`language` 目前只支持 `zh-Hans`。目录里有译文而缺 `_meta.json` 或 `by` 时 gen 报错。
 
 ## 译文分片
 
@@ -35,6 +35,7 @@ gen 只读 `translations/<bookId>/` 顶层的 `*.json`；下划线开头的文�
 
 - 键是书内篇号（`getEntries(bookId)` 的 `id`）。
 - `source` 是源文指纹：该篇英文正文（UTF-8）sha256 的前 12 位十六进制。原文重新解析后有变动、或篇号漂移，指纹就对不上。
+- 分片条目可另写 `by`（非空单行），覆盖本书默认值。输出的 `translationBy` 为该篇署名，`translation.by` 只作全书汇总。
 - `text` 是译文，Markdown；段落之间空一行，与原文段落对应。
 
 gen 逐条校验，下列情况直接报错并指出文件和篇号：

@@ -31,7 +31,14 @@ test('总表、书目与篇数', () => {
   assert.equal(books.length, catalog.totals.books);
   assert.equal(books.reduce((sum, b) => sum + b.entryCount, 0), catalog.totals.entries);
   assert.equal(getBook('mos')?.entryCount, 548);
-  assert.deepEqual(getBook('mos')?.translation, { language: 'zh-Hans', by: 'Claude（Anthropic，claude-fable-5-2）', entries: 442 });
+  assert.equal(catalog.totals.translated, 933);
+  for (const book of books) {
+    assert.equal(book.translation.entries, book.entryCount);
+    assert.equal(book.translation.language, 'zh-Hans');
+    for (const meta of getEntries(book.id)) {
+      assert.ok(meta.translated && meta.translationBy && book.translation.by.includes(meta.translationBy), book.id + '/' + meta.id);
+    }
+  }
   for (const id of ['tetrabiblos', 'sepharial']) {
     assert.equal(getBook(id)?.translation?.entries, getEntries(id).filter(e => e.translated).length);
     assert.match(getBook(id).translation.by, /OpenAI/);
@@ -39,7 +46,7 @@ test('总表、书目与篇数', () => {
   assert.equal(getBook('tetrabiblos')?.entryCount, 76);
   assert.equal(getBook('sepharial')?.entryCount, 30);
   assert.equal(getBook('robson')?.entryCount, 119);
-  assert.deepEqual(getBook('robson')?.translation, { language: 'zh-Hans', by: 'Claude（Anthropic，claude-opus-5-6）', entries: 111 });
+  assert.match(getBook('robson').translation.by, /Anthropic.*OpenAI|OpenAI.*Anthropic/);
   assert.equal(getBook('leo')?.entryCount, 160);
   assert.deepEqual(getBook('leo')?.translation, { language: 'zh-Hans', by: 'Claude（Anthropic，claude-opus-5-6）', entries: 160 });
   for (const b of books) {
@@ -228,11 +235,12 @@ test('Alan Leo 的行星落宫与上升星座', async () => {
   assert.match(saturn.sourceUrl, /\/howtojudgenativi00leoa\/page\/n\d+\//);
 });
 
-test('译文与原文段落一一对应（Robson、Alan Leo、托勒密、Sepharial）', async () => {
-  for (const id of ['robson', 'leo', 'tetrabiblos', 'sepharial']) {
+test('全库中译与原文逐段对应，译文不混入提示或空白', async () => {
+  for (const id of ['mos', 'robson', 'leo', 'tetrabiblos', 'sepharial']) {
     for (const meta of getEntries(id)) {
-      if (!meta.translated) continue;
+      assert.equal(meta.translated, true, id + '/' + meta.id);
       const entry = await getEntry(id, meta.id);
+      assert.doesNotMatch(entry.translation, /<\/?think>|用户要求|以下是译文|作为AI|[\uFFFD]/u, id + '/' + meta.id);
       const count = (text) => text.split(/\n{2,}/).length;
       assert.equal(count(entry.translation), count(entry.content), `${id}/${meta.id}`);
       assert.match(entry.translation, /[\u4e00-\u9fff]/, `${id}/${meta.id}`);
@@ -294,7 +302,8 @@ test('getDocMarkdown：出处行、原文与语言选项', async () => {
   const entry = await getEntry('mos', hit.entryId);
   // 带因子标签的篇有 AI 中文译文：both 为原文加译文，en 只有原文，zh 只有译文
   assert.equal(entry.translated, true);
-  const by = getBook('mos').translation.by;
+  const by = entry.translationBy;
+  assert.match(by, /claude-fable/);
   assert.ok(markdown.endsWith(`${entry.content}\n\n## 中文译文（AI 译，${by}）\n\n${entry.translation}\n`));
   assert.match(entry.translation, /^金星在白羊座/);
   const en = await getDocMarkdown(hit.path, { lang: 'en' });
@@ -303,15 +312,19 @@ test('getDocMarkdown：出处行、原文与语言选项', async () => {
   const zh = await getDocMarkdown(hit.path, { lang: 'zh' });
   assert.ok(zh.endsWith(`## 中文译文（AI 译，${by}）\n\n${entry.translation}\n`));
   assert.doesNotMatch(zh, /## 原文/);
-  // 没有译文的篇：both 与 en 相同，zh 退回原文
-  const plain = await getEntry('tetrabiblos', '02');
-  assert.equal(plain.translated, false);
-  assert.equal(plain.translation, undefined);
-  const plainMarkdown = await getDocMarkdown('tetrabiblos/02');
-  assert.ok(plainMarkdown.endsWith(`${plain.content}\n`));
-  assert.equal(await getDocMarkdown('tetrabiblos/02', { lang: 'en' }), plainMarkdown);
-  assert.equal(await getDocMarkdown('tetrabiblos/02', { lang: 'zh' }), plainMarkdown);
-  assert.doesNotMatch(plainMarkdown, /## 中文译文/);
+  for (const [book, id, credit] of [
+    ['tetrabiblos', '02', /OpenAI/], ['robson', '001', /OpenAI/], ['robson', '007', /claude-opus/],
+    ['mos', '001', /OpenAI/], ['mos', '548', /Qwen3/], ['sepharial', '29', /Qwen3/],
+  ]) {
+    const current = await getEntry(book, id);
+    const path = book + '/' + id;
+    assert.match(current.translationBy, credit, path);
+    assert.equal(getDocsManifest().find(item => item.path === path).translationBy, current.translationBy);
+    const doc = await getDocMarkdown(path, { lang: 'zh' });
+    assert.ok(doc.endsWith('## 中文译文（AI 译，' + current.translationBy + '）\n\n' + current.translation + '\n'));
+    assert.doesNotMatch(doc, /## 原文/);
+    assert.ok((await getDocMarkdown(path, { lang: 'en' })).endsWith(current.content + '\n'));
+  }
   assert.equal(await getDocMarkdown('__unknown__/01'), undefined);
   assert.equal(await getDocMarkdown('mos'), undefined);
 });
@@ -328,7 +341,9 @@ test('译文分片的校验：篇号、源文指纹、重复', () => {
     assert.equal(loadTranslations(dir, 'demo', content), undefined); // 没有分片
     assert.match(fingerprint(content['01']), /^[a-f0-9]{12}$/);
     write('a.json', { '01': { source: fingerprint(content['01']), text: '金星在白羊座使感情热烈。\r\n' } });
-    assert.deepEqual(loadTranslations(dir, 'demo', content), { by: '测试译者', language: 'zh-Hans', texts: { '01': '金星在白羊座使感情热烈。' } });
+    assert.deepEqual(loadTranslations(dir, 'demo', content), { by: '测试译者', language: 'zh-Hans', credits: { '01': '测试译者' }, texts: { '01': '金星在白羊座使感情热烈。' } });
+    write('b.json', { '02': { source: fingerprint(content['02']), by: '', text: '土星在第七宫。' } });
+    assert.throws(() => loadTranslations(dir, 'demo', content), /署名/);
     write('b.json', { '03': { source: fingerprint('x'), text: '多出来的一篇' } });
     assert.throws(() => loadTranslations(dir, 'demo', content), /b\.json 的 03：demo 没有这一篇/);
     write('b.json', { '02': { source: '000000000000', text: '土星在第七宫。' } });

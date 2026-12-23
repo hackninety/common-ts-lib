@@ -20,7 +20,7 @@ const readJson = (file) => {
  * @param {string} translationsDir translations/ 目录
  * @param {string} bookId
  * @param {Record<string, string>} contentById 该书 entryId → 英文正文
- * @returns {{ by: string, language: 'zh-Hans', texts: Record<string, string> } | undefined} 没有任何译文时为 undefined
+ * @returns {{ by: string, language: 'zh-Hans', texts: Record<string, string>, credits: Record<string, string> } | undefined} 没有任何译文时为 undefined
  */
 export function loadTranslations(translationsDir, bookId, contentById) {
   const dir = path.join(translationsDir, bookId);
@@ -31,6 +31,7 @@ export function loadTranslations(translationsDir, bookId, contentById) {
     .sort();
   const texts = {};
   const seenIn = {};
+  const credits = {};
   for (const name of shards) {
     const where = `translations/${bookId}/${name}`;
     const shard = readJson(path.join(dir, name));
@@ -44,6 +45,10 @@ export function loadTranslations(translationsDir, bookId, contentById) {
       const expected = fingerprint(content);
       if (item.source !== expected) throw new Error(`${at}：source 为 ${item.source}，当前正文的指纹是 ${expected}（原文已变动或篇号错位，须核对后重译或改指纹）`);
       if (!item.text.trim()) throw new Error(`${at}：译文为空`);
+      if (item.by !== undefined) {
+        if (typeof item.by !== 'string' || !item.by.trim() || /[\r\n]/.test(item.by)) throw new Error(`${at}：译者署名须为非空单行文本`);
+        credits[entryId] = item.by.trim();
+      }
       seenIn[entryId] = name;
       texts[entryId] = item.text.replace(/\r\n/g, '\n').trim();
     }
@@ -54,5 +59,7 @@ export function loadTranslations(translationsDir, bookId, contentById) {
   const meta = readJson(metaFile);
   if (typeof meta?.by !== 'string' || !meta.by.trim()) throw new Error(`translations/${bookId}/_meta.json：缺 by（译者署名）`);
   if ((meta.language ?? 'zh-Hans') !== 'zh-Hans') throw new Error(`translations/${bookId}/_meta.json：language 只支持 zh-Hans`);
-  return { by: meta.by.trim(), language: 'zh-Hans', texts };
+  for (const id of Object.keys(texts)) credits[id] ??= meta.by.trim();
+  const by = [...new Set(Object.values(credits))].join('、');
+  return { by, language: 'zh-Hans', texts, credits };
 }

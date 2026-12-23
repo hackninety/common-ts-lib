@@ -23,7 +23,7 @@ test('主题键双向可查，每项的适用条件能回到相应原文段', as
       assert.match(condition, /[\u4e00-\u9fff]/, path);
       const original = e.content.split(/\n{2,}/)[paragraph - 1];
       assert.ok(original && original.includes(hit.anchor), path);
-      if (e.translated) assert.ok(e.translation.split(/\n{2,}/)[paragraph - 1]?.trim(), path);
+      assert.ok(e.translation.split(/\n{2,}/)[paragraph - 1]?.trim(), path);
     }
   }
   for (const d of docs) {
@@ -74,6 +74,21 @@ test('定位书中真正的用法，区分本命、二人比较、世俗、推�
     assert.equal(hit?.scope, scope, key);
   }
   assert.match(lib.findByTopic('faces')[0].condition, /十度/);
+});
+
+test('补译篇目的恒星、行星、交点单位与数表逐项核对', async () => {
+  for (const [path, terms] of [
+    ['mos/498', /天王星在出生时受克/], ['mos/516', /天王星在摩羯座/],
+    ['mos/524', /50分钟的时间相当于约 3 角分/], ['mos/534', /月亮与心宿二合相/],
+    ['robson/005', /7° 30′.*5° 30′.*3° 40′.*1° 30′/],
+    ['robson/119', /心宿二（Antares）/], ['sepharial/13', /基本宫星座.*白羊座/],
+  ]) assert.match((await lib.getEntry(...path.split('/'))).translation, terms, path);
+  const e = await lib.getEntry('sepharial', '29');
+  const table = text => text.split(/\n{2,}/)[15].match(/\d+/g);
+  assert.deepEqual(table(e.translation), table(e.content));
+  const weather = await lib.getEntry('robson', '119');
+  const lines = text => text.split(/\n{2,}/).map(p => p.split('\n').length);
+  assert.deepEqual(lines(weather.translation), lines(weather.content));
 });
 
 test('关键章节带有独立署名的逐段中文译文，原注和数据表保留', async () => {

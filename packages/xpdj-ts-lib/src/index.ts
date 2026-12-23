@@ -133,6 +133,7 @@ export function getDocsManifest(): DocMeta[] {
       result.push({
         path: `${book.id}/${e.id}`, title: e.title, titleOriginal: e.titleOriginal, book: book.title, bookId: book.id, group: e.group,
         author: book.author, dynasty: book.dynasty, language: book.language, chars: e.chars, factors: e.factors, topics: e.topics, translated: e.translated,
+        ...(e.translationBy ? { translationBy: e.translationBy } : {}),
       });
     }
   }
@@ -158,7 +159,7 @@ export async function getDocMarkdown(path: string, options: DocMarkdownOptions =
   const original = lang !== 'zh' || !translated;
   let markdown = `# ${entry.title}\n\n> ${where}\n`;
   if (original) markdown += `\n## 原文\n\n${entry.content}\n`;
-  if (translated) markdown += `\n## 中文译文（AI 译，${book.translation?.by ?? '未署名'}）\n\n${entry.translation}\n`;
+  if (translated) markdown += `\n## 中文译文（AI 译，${entry.translationBy ?? book.translation?.by ?? '未署名'}）\n\n${entry.translation}\n`;
   return markdown;
 }
 
