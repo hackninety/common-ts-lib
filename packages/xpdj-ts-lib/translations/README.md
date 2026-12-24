@@ -1,5 +1,7 @@
 # 译文层
 
+[0.3.1 逐篇校对记录](review-0.3.1.md)列出 164 篇的核对重点、修订段数、术语取法与异文处理方式。
+
 英文原文之外，每篇可以另带一份中文译文。译文是 AI 译文，和原文分开存放、分开标注：`getEntry()` 的 `translation` 字段、`getDocMarkdown()` 的「## 中文译文（AI 译，<署名>）」一节。
 
 本目录不随包发布。`npm run gen` 把这里的译文合并成 `data/books/<bookId>.zh.json`，并在篇目上标 `translated`、在书目上标 `translation`。没有任何译文时 gen 照常运行。

@@ -12,13 +12,13 @@ npm install file:../common-ts-lib/packages/xpdj-ts-lib
 
 本包数据约 3.4 MB（明文 JSON），从 `node_modules/xpdj-ts-lib/data/` 读文件。react-mcp 的 esbuild 用 `packages: 'external'`，不打进产物。
 
-发布到 common-ts-lib Releases 后改用 `.tgz` 地址（`releases/download/xpdj-ts-lib-v0.3.0/xpdj-ts-lib-0.3.0.tgz`），与其他库一致。提交前恢复发布地址并刷新锁文件。
+发布到 common-ts-lib Releases 后改用 `.tgz` 地址（`releases/download/xpdj-ts-lib-v0.3.1/xpdj-ts-lib-0.3.1.tgz`），与其他库一致。提交前恢复发布地址并刷新锁文件。
 
 ## 适配器示例
 
 ```ts
 {
-  id: 'xpdj', title: '西洋星盘典籍', version: '0.3.0', kinds: ['doc'],
+  id: 'xpdj', title: '西洋星盘典籍', version: '0.3.1', kinds: ['doc'],
   rights: '五书原作均属公有领域；电子文本取自 Rosicrucian Fellowship 网站（与 1918 年版扫描本比对后收录）、Project Gutenberg，以及据 archive.org 扫描本的 OCR 文本校录；中文篇名、因子标注为整理所加，中文译文为 AI 译文。',
   async list() {
     return (await import('xpdj-ts-lib')).getDocsManifest().map(d =>

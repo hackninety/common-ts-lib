@@ -79,9 +79,9 @@ test('定位书中真正的用法，区分本命、二人比较、世俗、推�
 test('补译篇目的恒星、行星、交点单位与数表逐项核对', async () => {
   for (const [path, terms] of [
     ['mos/498', /天王星在出生时受克/], ['mos/516', /天王星在摩羯座/],
-    ['mos/524', /50分钟的时间相当于约 3 角分/], ['mos/534', /月亮与心宿二合相/],
+    ['mos/524', /50分钟的时间相当于约\s*3\s*角分/], ['mos/534', /月亮与心宿二合相/],
     ['robson/005', /7° 30′.*5° 30′.*3° 40′.*1° 30′/],
-    ['robson/119', /心宿二（Antares）/], ['sepharial/13', /基本宫星座.*白羊座/],
+    ['robson/119', /心宿二（Antares）/], ['sepharial/13', /基本星座.*白羊座、巨蟹座、天秤座和摩羯座/],
   ]) assert.match((await lib.getEntry(...path.split('/'))).translation, terms, path);
   const e = await lib.getEntry('sepharial', '29');
   const table = text => text.split(/\n{2,}/)[15].match(/\d+/g);
@@ -137,7 +137,9 @@ test('译文覆盖校时、福点、行运和返照原章，段落与脚注不�
       const e = await lib.getEntry(id, meta.id);
       const paragraphs = e.content.split(/\n{2,}/);
       for (const [i, text] of e.translation.split(/\n{2,}/).entries()) {
-        assert.deepEqual(text.match(/\[\d+\]/g), paragraphs[i].match(/\[\d+\]/g), id + '/' + e.id);
+        // 英文第 74 篇的注 293 用 Footnote 293: 起行，译文按全书惯例标作 [293]。
+        const original = paragraphs[i].replace(/^Footnote (\d+):/, '[$1]');
+        assert.deepEqual(text.match(/\[\d+\]/g), original.match(/\[\d+\]/g), id + '/' + e.id);
         assert.ok(text.trim(), id + '/' + e.id);
       }
     }

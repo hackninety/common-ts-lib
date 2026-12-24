@@ -14,7 +14,7 @@
 | [tarot-ts-lib](packages/tarot-ts-lib) | 0.1.1 | 韦特塔罗 78 张中文牌义、简繁别名及单张／三张解读 | 代码 MIT，数据 CC BY 4.0 |
 | [tbss-ts-lib](packages/tbss-ts-lib) | 0.1.0 | 铁板神数条文与取数表 | CC-BY-NC-4.0 |
 | [wiki-ts-lib](packages/wiki-ts-lib) | 0.3.0 | 142 部古籍原文与古注（志怪、子书、儒道佛典籍，自 novel-wiki 参考库整理），附 AI 译注层 | 代码 MIT；原作公有领域，维基文库录入 CC-BY-SA-4.0，其余来源见各篇 |
-| [xpdj-ts-lib](packages/xpdj-ts-lib) | 0.2.0 | 西洋星盘典籍原文：Heindel《The Message of the Stars》行星落宫、落座、相位逐条成篇，托勒密《Tetrabiblos》Ashmand 英译，Sepharial《Astrology》，Robson《The Fixed Stars and Constellations in Astrology》恒星逐颗成篇，Alan Leo《How to Judge a Nativity》十二宫各章；按星盘因子检索，带中文篇名与可选的 AI 译文层 | 代码 MIT；原著公有领域，电子文本取自 Rosicrucian Fellowship 网站与 Project Gutenberg，Robson 与 Alan Leo 两书据 archive.org 扫描本的 OCR 文本校录 |
+| [xpdj-ts-lib](packages/xpdj-ts-lib) | 0.3.1 | 西洋星盘典籍原文：Heindel《The Message of the Stars》行星落宫、落座、相位逐条成篇，托勒密《Tetrabiblos》Ashmand 英译，Sepharial《Astrology》，Robson《The Fixed Stars and Constellations in Astrology》恒星逐颗成篇，Alan Leo《How to Judge a Nativity》十二宫各章；按星盘因子检索，933 篇均带中文篇名与 AI 译文 | 代码 MIT；原著公有领域，电子文本取自 Rosicrucian Fellowship 网站与 Project Gutenberg，Robson 与 Alan Leo 两书据 archive.org 扫描本的 OCR 文本校录 |
 | [zwdj-ts-lib](packages/zwdj-ts-lib) | 0.1.0 | 紫微斗数典籍原文：《紫微斗数全书》卷一赋文、卷二安星诀与诸星入十二宫断语、卷三谈星要论等 | 代码 MIT；原著公有领域，维基文库录入 CC BY-SA 4.0 |
 | [zslj-ts-lib](packages/zslj-ts-lib) | 0.1.1 | 占事略決排盘与典籍 | MIT |
 
