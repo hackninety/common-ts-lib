@@ -1,6 +1,7 @@
 export type TarotSuit = 'wands' | 'cups' | 'swords' | 'pentacles';
 export type TarotOrientation = 'upright' | 'reversed';
-export type TarotSpreadId = 'single' | 'three';
+export type TarotSpreadId = 'single' | 'three' | 'timeline' | 'five' | 'ten' | 'celtic-cross'
+  | 'relationship' | 'choice' | 'career' | 'week' | 'horseshoe';
 
 export interface TarotCard {
   readonly id: string;

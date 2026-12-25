@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  TAROT_SOURCES,
+  TAROT_SOURCES, TAROT_SPREADS, tarotArtwork,
   createTarotReading,
   getTarotCard,
   listTarotCards,
@@ -87,4 +87,36 @@ test('词条同时供阅读和索引，含首选名、别名、来源及两种�
     assert.ok(markdown.includes(text), text);
   }
   for (const source of TAROT_SOURCES) assert.ok(markdown.includes(source.url), source.title);
+});
+
+test('共享牌阵按定义抽牌与手录，每个位置都按实际牌位解读', () => {
+  const sizes = { single:1, three:3, timeline:3, five:5, ten:10, 'celtic-cross':10, relationship:5, choice:5, career:5, week:7, horseshoe:7 };
+  assert.deepEqual(Object.keys(TAROT_SPREADS), Object.keys(sizes));
+  for (const [id, count] of Object.entries(sizes)) {
+    const result = createTarotReading(id, { allowReversals:false });
+    assert.equal(result.spread.id, id);
+    assert.equal(result.cards.length, count);
+    assert.equal(new Set(result.cards.map(c => c.position.id)).size, count);
+    assert.equal(new Set(result.cards.map(c => c.card.id)).size, count);
+    assert(result.cards.every(c => c.orientation === 'upright'));
+    const cards = result.cards.map(c => ({card:c.card.id, orientation:'reversed'}));
+    const copy = createTarotReading(id, {cards, allowReversals:false});
+    assert.deepEqual(copy.cards.map(c => c.card.id), cards.map(c => c.card));
+    assert(copy.cards.every(c => c.meaning === c.card.reversed));
+    if (!['single','three'].includes(id)) {
+      for (const c of copy.cards) assert(copy.summary.includes(c.position.label));
+    }
+    assert.throws(() => createTarotReading(id, {cards:cards.slice(1)}), /张/);
+    if (count > 1) assert.throws(() => createTarotReading(id, {cards:cards.fill(cards[0])}), /重复/);
+  }
+});
+
+test('78 张牌图与来源逐张对应', () => {
+  const art = listTarotCards().map(tarotArtwork);
+  assert.equal(new Set(art.map(item => item.imageSourceUrl)).size, 78);
+  for (const card of listTarotCards()) {
+    const source = tarotArtwork(card);
+    assert.equal(source.imageUrl, 'https://mcp.0x7c.cc/assets/tarot/rws-pam-a-v1/' + card.id + '.jpg');
+    assert.match(source.imageSourceUrl, /\.jpg$/);
+  }
 });
