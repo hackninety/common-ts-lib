@@ -97,10 +97,10 @@
   "license": "CC-BY-NC-4.0",
   "devDependencies": {
     "@types/node": "^25.5.0",
-    "@vitest/ui": "^3.2.7",
+    "@vitest/ui": "4.1.12",
     "js-yaml": "^4.1.0",
     "typescript": "^5.9.3",
-    "vitest": "^3.0.0"
+    "vitest": "4.1.12"
   },
   "repository": {
     "type": "git",

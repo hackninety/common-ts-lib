@@ -42,6 +42,12 @@ export function MingliCaseLibrary({loadLibrary, onReferenceChange, preferredChar
   const [busy, setBusy] = useState('');
   const [status, setStatus] = useState('');
   const [reference, setReference] = useState<CaseReference | null>(null);
+  const [start, setStart] = useState(0);
+  const list = useRef<HTMLDivElement>(null);
+  const detail = useRef<HTMLHeadingElement>(null);
+  const locate = useRef(false);
+  const returnTop = useRef(0);
+  const pageSize = 20;
   const session = useRef(new SelectionSession());
   const generation = useRef(0);
   const referenceCallback = useRef(onReferenceChange);
@@ -68,12 +74,54 @@ export function MingliCaseLibrary({loadLibrary, onReferenceChange, preferredChar
   }, [api, sourceId, collectionId, year, method, topic, query]);
   const years = [...new Set(collections.flatMap(item => item.year === null ? [] : [item.year]))].sort((a,b)=>b-a);
 
+  const selectedIndex = visible.findIndex(item => item.id === selectedId);
+  const outside = !!selectedId && selectedIndex < 0;
+  const currentPage = Math.floor(start / pageSize) + 1;
+  const pageCount = Math.ceil(visible.length / pageSize);
+  function resetFilters() {
+    setSource(''); setCollection(''); setYear(''); setMethod(''); setTopic(''); setQuery('');
+    setStart(0); setStatus('');
+  }
+  function focusRow(restore: boolean) {
+    const node = list.current;
+    const row = node?.querySelector<HTMLButtonElement>('[aria-pressed=true]');
+    if (!node || !row) return;
+    if (restore) node.scrollTop = returnTop.current;
+    row.focus({preventScroll:true});
+    row.scrollIntoView?.({block:'nearest'});
+  }
+  function returnToList() {
+    if (outside) {
+      locate.current = true;
+      resetFilters();
+    } else if (selectedIndex >= start && selectedIndex < start + pageSize) {
+      focusRow(true);
+    } else {
+      locate.current = true;
+      setStart(Math.floor(selectedIndex / pageSize) * pageSize);
+    }
+  }
+  useEffect(() => {
+    if (list.current) list.current.scrollTop = 0;
+    if (!locate.current || selectedIndex < 0) return;
+    const next = Math.floor(selectedIndex / pageSize) * pageSize;
+    if (start !== next) {setStart(next); return;}
+    locate.current = false;
+    focusRow(false);
+  }, [visible, start]);
+  useEffect(() => {
+    if (!study || !window.matchMedia?.('(max-width: 640px)').matches) return;
+    detail.current?.focus({preventScroll:true});
+    detail.current?.scrollIntoView?.({block:'start'});
+  }, [study]);
+
   function clearReference() {setReference(null); referenceCallback.current?.(null);}
   function cancelReference() {
     generation.current = session.current.begin(); setBusy(''); clearReference(); setStatus('已清除 AI 参考。');
   }
   async function selectCase(id: string) {
     const request = session.current.begin(); generation.current = request;
+    returnTop.current = list.current?.scrollTop ?? 0;
     setSelectedId(id); setStudy(undefined); setAnswers(undefined); setCharts(undefined); setBusy('case'); setStatus(''); setError(''); clearReference();
     try {
       const value = await api!.loadCase(id);
@@ -126,27 +174,39 @@ export function MingliCaseLibrary({loadLibrary, onReferenceChange, preferredChar
     {error && <div className="ml-error" role="alert">{error} {!api && <button type="button" onClick={()=>setLoadAttempt(n=>n+1)}>重试加载</button>}</div>}
     {api && <>
       <small>共 {api.getStats().cases} 个命例 · {api.getStats().questions} 道题 · 题材按题干辅助归类；原题未注明的术数保留“未注明”。</small>
-      <div className="ml-filters">
+      <div className="ml-filters" onChangeCapture={()=>{setStart(0); setStatus(""); locate.current=false;}}>
         <label>来源<select aria-label="命例来源" value={sourceId} onChange={event=>{setSource(event.target.value);setCollection('');}}><option value="">全部来源</option>{sources.map(item=><option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
         <label>资料集<select aria-label="命例资料集" value={collectionId} onChange={event=>setCollection(event.target.value)}><option value="">全部资料集</option>{collections.filter(item=>!sourceId || item.sourceId===sourceId).map(item=><option key={`${item.sourceId}/${item.id}`} value={`${item.sourceId}/${item.id}`}>{item.title}</option>)}</select></label>
         <label>比赛年份<select aria-label="命例年份" value={year} onChange={event=>setYear(event.target.value)}><option value="">全部年份（含名人）</option>{years.map(item=><option key={item} value={item}>{item}</option>)}</select></label>
         <label>原题术数<select aria-label="原题术数" value={method} onChange={event=>setMethod(event.target.value)}><option value="">全部术数</option>{methods.map(item=><option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
         <label>题材<select aria-label="命例题材" value={topic} onChange={event=>setTopic(event.target.value)}><option value="">全部题材</option>{topics.map(item=><option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
         <label className="ml-search">搜索命例或题干<input type="search" placeholder="姓名、题干或出生地" value={query} onChange={event=>setQuery(event.target.value)} /></label>
-        <button type="button" onClick={()=>{setSource('');setCollection('');setYear('');setMethod('');setTopic('');setQuery('');}}>重置筛选</button>
+        <button type="button" onClick={resetFilters}>重置筛选</button>
       </div>
-      {reference && <div className="ml-reference">已选参考：{reference.title}<button type="button" onClick={cancelReference}>清除参考</button></div>}
-      <p className="ml-status" role="status" aria-live="polite">{status || `找到 ${visible.length} 个命例`}</p>
+      {reference && <div className="ml-reference">已选参考：{reference.title}（{reference.includesAnswers?'含已揭晓答案':'不含答案'}）<button type="button" onClick={cancelReference}>{outside?'取消参考':'清除参考'}</button></div>}
+      <div className="ml-status" role="status">
+        找到 {visible.length} 个命例{pageCount>1 && <> · 第 {currentPage} / {pageCount} 页</>}
+        {status && <p>{status}</p>}
+        {outside && <p>当前题目在筛选外 · {study?.meta.title ?? '已选题目'}</p>}
+      </div>
+      {outside && <button type="button" onClick={returnToList}>显示这一题</button>}
       <div className="ml-layout">
-        <div className="ml-list" aria-label="命例列表">
+        <div className="ml-results">
+          {pageCount>1 && <nav aria-label="命例翻页">
+            <button type="button" disabled={start===0} onClick={()=>setStart(start-pageSize)}>上一页</button>
+            <button type="button" disabled={currentPage>=pageCount} onClick={()=>setStart(start+pageSize)}>下一页</button>
+          </nav>}
+        <div className="ml-list" ref={list} aria-label="命例列表">
           {visible.length===0 && <p>没有符合条件的命例，请调整筛选。</p>}
-          {visible.map(item=><button type="button" className="ml-case" key={item.id} aria-pressed={item.id===selectedId} onClick={()=>void selectCase(item.id)}>{item.title}<small>{item.year ?? (collections.find(collection=>collection.id===item.collectionId && collection.sourceId===item.sourceId)?.kind==='celebrity'?'名人案例':'未标年份')} · {methodName(item.method)} · {item.questionCount ? `${item.questionCount} 题` : '叙述命例'}</small></button>)}
+          {visible.slice(start,start+pageSize).map(item=><button type="button" className="ml-case" key={item.id} aria-pressed={item.id===selectedId} onClick={()=>void selectCase(item.id)}>{item.title}<small>{item.year ?? (collections.find(collection=>collection.id===item.collectionId && collection.sourceId===item.sourceId)?.kind==='celebrity'?'名人案例':'未标年份')} · {methodName(item.method)} · {item.questionCount ? `${item.questionCount} 题` : '叙述命例'}</small></button>)}
+        </div>
         </div>
         <article className="ml-detail" aria-label="命例详情">
           {busy==='case' && <p role="status">正在读取命例…</p>}
           {!study && busy!=='case' && <p>从列表选择命例，查看出生资料和原题。</p>}
           {study && birth && <>
-            <h3>{study.meta.title}</h3>
+            <h3 tabIndex={-1} ref={detail}>{study.meta.title}</h3>
+            <button type="button" onClick={returnToList}>{outside?'清空筛选并返回此题':'返回结果'}</button>
             <div className="ml-tags"><span className="ml-tag">{methodName(study.meta.method)}</span>{study.meta.topics.map(item=><span className="ml-tag" key={item}>{topicName(item)}</span>)}<span className="ml-tag">答案：{answerLabels[study.meta.answerSource] ?? study.meta.answerSource}</span></div>
             <div className="ml-birth"><span>{birthDate(birth.year,birth.month,birth.day)} · {birthClock(birth.hour,birth.minute,birth.timePrecision)}</span><span>{study.profile.gender==='male'?'男':study.profile.gender==='female'?'女':'性别未注明'} · {birth.place ?? '出生地未注明'}</span><span>{precisionLabels[birth.timePrecision] ?? birth.timePrecision}{birth.timeRaw ? ` · 原文：${birth.timeRaw}` : ''}</span><span>时区：{birth.timezone ?? '未提供'}{birth.utcOffset ? `（UTC${birth.utcOffset}）` : ''}</span><span>夏令时：{birth.dst===null?'未注明':birth.dst?'是':'否'}</span></div>
             {!!birth.birthNotes?.length && <div className="ml-birth-notes"><strong>出生资料注记</strong>{birth.birthNotes.map((note,index)=><p key={index}>{note}</p>)}</div>}
