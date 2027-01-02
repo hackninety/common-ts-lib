@@ -1,6 +1,6 @@
 {
   "name": "mingli-cases-react",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "共享命例浏览、练习与有来源的 AI 参考面板",
   "type": "module",
   "main": "./dist/index.js",

@@ -54,9 +54,10 @@ export function MingliCaseLibrary({loadLibrary, onReferenceChange, preferredChar
   useEffect(() => {referenceCallback.current = onReferenceChange;}, [onReferenceChange]);
   useEffect(() => {
     let active = true;
+    const currentSession = session.current;
     setError('');
     loadLibrary().then(value => {if (active) setApi(asCorpusApi(value));}).catch(cause => {if (active) setError(String(cause instanceof Error ? cause.message : cause));});
-    return () => {active = false; session.current.begin();};
+    return () => {active = false; currentSession.begin();};
   }, [loadLibrary, loadAttempt]);
 
   const sources = api?.getSources() ?? [];
@@ -103,12 +104,14 @@ export function MingliCaseLibrary({loadLibrary, onReferenceChange, preferredChar
   }
   useEffect(() => {
     if (list.current) list.current.scrollTop = 0;
+  }, [visible, start]);
+  useEffect(() => {
     if (!locate.current || selectedIndex < 0) return;
     const next = Math.floor(selectedIndex / pageSize) * pageSize;
     if (start !== next) {setStart(next); return;}
     locate.current = false;
     focusRow(false);
-  }, [visible, start]);
+  }, [visible, start, selectedIndex]);
   useEffect(() => {
     if (!study || !window.matchMedia?.('(max-width: 640px)').matches) return;
     detail.current?.focus({preventScroll:true});

@@ -28,7 +28,12 @@ describe('explicit reference answer boundary',()=>{
       input.dispatchEvent(new Event('input',{bubbles:true}));
     });
     expect(container.querySelectorAll('.ml-case')).toHaveLength(20);
-    await click('下一页'); await click('案例25'); await click('用于 AI 参考（不含答案）');
+    await click('下一页');
+    const list = container.querySelector<HTMLElement>('.ml-list')!;
+    list.scrollTop = 112;
+    await click('案例25');
+    expect(list.scrollTop).toBe(112);
+    await click('用于 AI 参考（不含答案）');
     const ref=reference.mock.lastCall?.[0];
     expect(ref?.caseId).toBe('25');
     await filter('案例3');
